@@ -32,7 +32,6 @@
     localdrives = map byidpath ["nvme-Samsung_SSD_970_EVO_Plus_2TB_S4J4NX0R847857X" "ata-SanDisk_SSD_PLUS_2000GB_213705800853"];
   in {
     boot = {
-      bootspec.enable = true;
       loader.systemd-boot.enable = nixpkgs.lib.mkForce false;
       lanzaboote = {
         configurationLimit = 10;

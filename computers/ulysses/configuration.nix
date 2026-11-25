@@ -29,7 +29,6 @@
 
   config = {
     boot = {
-      bootspec.enable = true;
       loader.systemd-boot.enable = nixpkgs.lib.mkForce false;
       lanzaboote = {
         enable = true;
@@ -42,7 +41,6 @@
       initrd = {
         supportedFilesystems = ["zfs"];
         systemd = {
-          enable = true;
           emergencyAccess = true;
         };
       };
@@ -125,7 +123,7 @@
         };
       };
       sensor.iio.enable = true;
-      microsoft-surface.kernelVersion = "stable";
+      microsoft-surface.kernelVersion = "longterm";
       printers = {
         ensurePrinters = [
           {

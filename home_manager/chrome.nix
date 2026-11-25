@@ -20,7 +20,7 @@ in
       home.packages = with pkgs; [
         google-chrome
       ];
-      programs = optionalAttrs (pkgs.stdenv.isLinux) {
+      programs = optionalAttrs (pkgs.stdenv.hostPlatform.isLinux) {
         chromium = {
           enable = true;
         };

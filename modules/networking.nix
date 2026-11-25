@@ -25,14 +25,16 @@ in {
         nssmdns4 = false;
         nssmdns6 = false;
         openFirewall = true;
-        publish = {
-          enable = true;
-          addresses = true;
-          workstation = true;
-          userServices = true;
-          hinfo = true;
+        settings = {
+          publish = {
+            disable-publishing = false;
+            disable-user-service-publishing = false;
+            publish-workstation = true;
+            publish-hinfo = true;
+            publish-addresses = true;
+          };
+          server.use-ipv6 = true;
         };
-        ipv6 = true;
       };
       resolved = {
         enable = true;

@@ -36,7 +36,7 @@ in {
       initrd = {
         supportedFilesystems = ["zfs"];
         systemd = {
-          enable = true;
+          # enable = true;
           emergencyAccess = true;
         };
       };

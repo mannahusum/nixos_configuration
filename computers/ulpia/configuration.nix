@@ -50,7 +50,6 @@
     ];
   in {
     boot = {
-      bootspec.enable = true;
       loader.systemd-boot.enable = nixpkgs.lib.mkForce false;
       lanzaboote = {
         enable = true;
@@ -64,7 +63,6 @@
         availableKernelModules = ["nvme" "xhci_pci" "ahci" "usbhid" "sd_mod" "mgag200" "igb" "i2c_i801" "ahci" "mei_me" "ie31200_edac" "intel_pch_thermal" "nvidia"];
         supportedFilesystems = ["zfs"];
         systemd = {
-          enable = true;
           emergencyAccess = true;
         };
       };

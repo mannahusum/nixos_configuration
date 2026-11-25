@@ -247,10 +247,15 @@ in {
         ssh = "${pkgs.avahi}/etc/avahi/services/ssh.service";
       };
 
-      publish = {
-        enable = true;
-        domain = true;
-        addresses = true;
+      settings = {
+         publish = {
+           disable-publishing = false;
+           disable-user-service-publishing = false;
+           publish-workstation = true;
+           publish-hinfo = true;
+           publish-addresses = true;
+         };
+         server.use-ipv6 = true;
       };
     };
   };

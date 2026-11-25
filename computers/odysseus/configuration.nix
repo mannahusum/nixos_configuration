@@ -24,7 +24,6 @@
 
   config = {
     boot = {
-      bootspec.enable = true;
       loader.systemd-boot.enable = nixpkgs.lib.mkForce false;
       lanzaboote = {
         enable = true;
@@ -116,7 +115,7 @@
         };
       };
       sensor.iio.enable = true;
-      microsoft-surface.kernelVersion = "stable";
+      microsoft-surface.kernelVersion = "longterm";
     };
 
     virtualisation.libvirtd = {

@@ -156,7 +156,7 @@ in {
             nix = {
               package = pkgs.nixVersions.stable;
               settings = {
-                experimental-features = "nix-command flakes";
+                experimental-features = ["nix-command" "flakes"];
                 trusted-public-keys = [
                   "christian_albertsen:jXedjCfSkY5K3HXhvawGge0MqUyCH6SN1J7FE8wejs8="
                 ];

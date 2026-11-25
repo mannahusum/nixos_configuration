@@ -27,15 +27,7 @@ in {
   };
 
   config = lib.mkIf cfg.enable {
-    environment = {
-      systemPackages = [
-        pkgs.nrf-command-line-tools
-        pkgs.segger-jlink
-      ];
-    };
     services.udev.packages = [
-      pkgs.segger-jlink
-      pkgs.nrf-udev
       (pkgs.writeTextFile {
         name = "bmaptool-optimizations-rules";
         text =

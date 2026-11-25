@@ -35,25 +35,23 @@ in {
           builtins.elem (lib.getName pkg) [
             "canon-cups-ufr2"
             "cuda_cccl"
+            "cuda_crt"
             "cuda_cudart"
             "cuda_nvcc"
+            "cuda_nvrtc"
+            "cccl"
             "filebot"
             "google-chrome"
             "libcublas"
             "libcufft"
             "libnpp"
+            "libnvvm"
             "makemkv"
-            "nrf-command-line-tools"
-            "nrf-udev"
             "nvidia-settings"
             "nvidia-x11"
-            "segger-jlink"
             "unrar"
+            "CNRCUPSMF660CZK.ppd"
           ];
-        permittedInsecurePackages = [
-          "segger-jlink-qt4-874"
-        ];
-        segger-jlink.acceptLicense = true;
       };
     };
 

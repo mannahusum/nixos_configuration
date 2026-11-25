@@ -1,8 +1,8 @@
 {
-  # config,
   disko,
   lib,
   modulesPath,
+  nixos-hardware,
   pkgs,
   overlays,
   sops-nix,
@@ -18,10 +18,29 @@
     ../shared-config.nix
     sops-nix.nixosModules.sops
     disko.nixosModules.disko
+    nixos-hardware.nixosModules.raspberry-pi-4
   ];
   config = {
     nixpkgs = {
-      inherit overlays;
+      overlays = overlays ++ [
+        (final: prev: {
+          aggregateModules = modules:
+            (prev.aggregateModules modules).overrideAttrs (a: {
+              postBuild = ''
+                set +e
+                ${a.postBuild}
+                set -e
+                # RPi vendor kernel + external modules produce no kmodigest .cer;
+                # create an (empty) modules.cer for consumers.
+                moddir="$out/lib/modules/$(ls "$out/lib/modules" | head -n1)"
+                if [[ -d "$moddir" ]]; then
+                  cd "$moddir"
+                  : >> modules.cer
+                fi
+              '';
+            });
+        })
+      ];
       config = {
         allowUnfreePredicate = pkg:
           builtins.elem (lib.getName pkg) [
@@ -29,17 +48,10 @@
             "filebot"
             "google-chrome"
             "makemkv"
-            "nrf-command-line-tools"
-            "nrf-udev"
             "nvidia-settings"
             "nvidia-x11"
-            "segger-jlink"
             "unrar"
           ];
-        permittedInsecurePackages = [
-          "segger-jlink-qt4-874"
-        ];
-        segger-jlink.acceptLicense = true;
       };
     };
 
@@ -54,13 +66,22 @@
       initrd = {
         allowMissingModules = true;
         systemd = {
-          enable = true;
           extraBin = {
             cryptsetup = "${pkgs.cryptsetup}/bin/cryptsetup";
           };
           emergencyAccess = true;
         };
       };
+      # kernelPackages = lib.mkForce (
+      #   let
+      #     base = nixos-hardware.packages.aarch64-linux.rpi4-kernel;
+      #     patched = base.overrideAttrs (prev: {
+      #       kernelPatches = (prev.kernelPatches or []) ++ [
+      #         { name = "tools-128bit-types"; patch = ./tools-128bit-types.patch; }
+      #       ];
+      #     });
+      #   in pkgs.linuxPackagesFor patched
+      # );
       kernelParams = [
         "8250.nr_uarts=1"
         # "console=tty1"

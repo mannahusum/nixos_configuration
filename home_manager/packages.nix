@@ -93,7 +93,7 @@ in {
         pdftk
         qrcode
         texliveFull
-        tk-8_5
+        tk-8_6
         zathura
       ];
   };

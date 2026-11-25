@@ -2,9 +2,12 @@
   description = "Machine definition for computers at home";
 
   inputs = {
-    nixos-hardware.url = "github:NixOS/nixos-hardware";
+    nixos-hardware = {
+      url = "github:NixOS/nixos-hardware";
+      # inputs.nixpkgs.follows = "nixpkgs";
+    };
     nixpkgs = {
-      url = "github:nixos/nixpkgs/nixos-26.05";
+      url = "nixpkgs/staging-nixos-26.11";
     };
     nixpkgs-makemkv = {
       url = "github:NixOS/nixpkgs/ed9d88e5ee5dd5aa71c807c6f60c9c5cf58d3676";
@@ -23,7 +26,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/master";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     lanzaboote = {
@@ -31,7 +34,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     nix-darwin = {
-      url = "github:LnL7/nix-darwin/nix-darwin-26.05";
+      url = "github:nix-darwin/nix-darwin/master";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     nixos-luks-yk = {
@@ -335,13 +338,12 @@
             inherit system;
             modules = [
               ./computers/axum/configuration.nix
-              nixos-hardware.nixosModules.raspberry-pi-4
               {
                 nixpkgs.hostPlatform = system;
               }
             ];
             specialArgs = {
-              inherit disko home-manager nixpkgs overlays sops-nix;
+              inherit disko home-manager nixos-hardware nixpkgs overlays sops-nix;
             };
           };
       };

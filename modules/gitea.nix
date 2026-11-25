@@ -60,7 +60,6 @@ in {
           service.DISABLE_REGISTRATION = true;
           server = {
             PROTOCOL = "http+unix";
-            DOMAIN = "${cfg.domain}";
             ROOT_URL = "https://${cfg.domain}/";
             HTTP_ADDR = "/run/gitea/gitea.sock";
           };

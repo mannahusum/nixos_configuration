@@ -136,7 +136,7 @@ in {
             default_session.command = "${myswaycommand.out}/bin/mysway";
           };
         };
-        programs.regreet = {
+        services.displayManager.regreet = {
           enable = true;
           settings = myregreetconfig;
         };
@@ -179,7 +179,7 @@ in {
           gnomeExtensions.arcmenu
           gnomeExtensions.dash-to-panel
           gnomeExtensions.desktop-icons-ng-ding
-          gnomeExtensions.topiconsfix
+          # gnomeExtensions.topiconsfix
           gnomeExtensions.user-themes
           gnome-menus
           gnome-settings-daemon
@@ -307,12 +307,12 @@ in {
           sessionVariables.NIXOS_OZONE_WL = "1";
           systemPackages = with pkgs; [
             wdisplays
-            solarc-gtk-theme
+            # solarc-gtk-theme
             fira-code
           ];
         };
 
-        nixpkgs.config.pulseaudio = true;
+        # nixpkgs.config.pulseaudio = true;
       }
     ]);
 }

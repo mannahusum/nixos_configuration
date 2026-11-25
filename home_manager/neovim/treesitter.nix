@@ -52,7 +52,7 @@ in
             p.make
             p.markdown
             p.markdown_inline
-            p.muttrc
+            # p.muttrc
             p.nginx
             p.nix
             p.passwd
@@ -78,7 +78,7 @@ in
             p.vue
             p.xml
             p.yaml
-            p.zathurarc
+            # p.zathurarc
           ]))
         ];
       };

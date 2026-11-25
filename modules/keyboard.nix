@@ -24,7 +24,7 @@ in {
         bash
       ];
     }
-    (lib.mkIf pkgs.stdenv.isLinux {
+    (lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
       services.xserver.xkb = {
         layout = "de,de,gr";
         model = "pc105";
@@ -40,7 +40,7 @@ in {
         export XKB_DEFAULT_LAYOUT XKB_DEFAULT_MODEL XKB_DEFAULT_VARIANT XKB_DEFAULT_OPTIONS
       '';
     })
-    (lib.mkIf pkgs.stdenv.isDarwin {
+    (lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
       # Basic installation of Neo Layout
       system.systemBuilderCommands = ''
         mkdir -p "''${out}/Library/Keyboard Layouts"

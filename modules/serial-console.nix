@@ -52,6 +52,5 @@ in {
 
     # Enable early console output during boot
     #boot.consoleLogLevel = 7;  # Show all kernel messages
-    boot.initrd.verbose = true; # Show initrd messages
   };
 }

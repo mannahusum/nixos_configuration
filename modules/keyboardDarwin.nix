@@ -23,7 +23,7 @@ in {
         bash
       ];
     }
-    (lib.mkIf pkgs.stdenv.isDarwin {
+    (lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
       # Basic installation of Neo Layout
       system.systemBuilderCommands = ''
         mkdir -p "''${out}/Library/Keyboard Layouts"
