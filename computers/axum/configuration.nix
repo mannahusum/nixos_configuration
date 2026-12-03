@@ -1,4 +1,5 @@
 {
+  config,
   disko,
   lib,
   modulesPath,
@@ -20,10 +21,19 @@
     disko.nixosModules.disko
     nixos-hardware.nixosModules.raspberry-pi-4
   ];
+
   config = {
     nixpkgs = {
       overlays = overlays ++ [
         (final: prev: {
+          kernelPatches =
+            prev.kernelPatches
+            // {
+              tools_128bit_types = {
+                name = "tools-128bit-types";
+                patch = ./tools-128bit-types.patch;
+              };
+            };
           aggregateModules = modules:
             (prev.aggregateModules modules).overrideAttrs (a: {
               postBuild = ''

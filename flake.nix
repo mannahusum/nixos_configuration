@@ -4,10 +4,9 @@
   inputs = {
     nixos-hardware = {
       url = "github:NixOS/nixos-hardware";
-      # inputs.nixpkgs.follows = "nixpkgs";
     };
     nixpkgs = {
-      url = "nixpkgs/staging-nixos-26.11";
+      url = "nixpkgs/nixos-26.11";
     };
     nixpkgs-makemkv = {
       url = "github:NixOS/nixpkgs/ed9d88e5ee5dd5aa71c807c6f60c9c5cf58d3676";
@@ -18,23 +17,23 @@
     nix-flake-tests.url = "github:antifuchs/nix-flake-tests";
 
     automatic-ripping-machine = {
-      url = "github:xieve/automatic-ripping-machine/76effcc6f1694f9a24b9b8a9565c2d19bb14188b?dir=nixos";
-      inputs.nixpkgs.follows = "nixpkgs";
+      url = "github:xieve/automatic-ripping-machine/dev?dir=nixos";
+      # inputs.nixpkgs.follows = "nixpkgs";
     };
     disko = {
       url = "github:nix-community/disko";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     home-manager = {
-      url = "github:nix-community/home-manager/master";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     lanzaboote = {
-      url = "github:nix-community/lanzaboote/v1.1.0";
+      url = "github:nix-community/lanzaboote/v1.2.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     nix-darwin = {
-      url = "github:nix-darwin/nix-darwin/master";
+      url = "github:nix-darwin/nix-darwin/nix-darwin-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     nixos-luks-yk = {

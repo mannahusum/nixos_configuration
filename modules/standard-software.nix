@@ -58,6 +58,7 @@ in {
     programs = {
       bat.enable = true;
       cdemu.enable = true;
+      command-not-found.enable = false;
       direnv = {
         enableBashIntegration = true;
         nix-direnv.enable = true;

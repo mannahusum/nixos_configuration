@@ -1,8 +1,8 @@
-self: super: {
-  neolayout = self.stdenv.mkDerivation {
+final: prev: {
+  neolayout = final.stdenv.mkDerivation {
     pname = "neo-layouts";
     version = "0";
-    src = self.fetchurl {
+    src = final.fetchurl {
       url = "https://dl.neo-layout.org/neo-layouts.dmg";
       hash = "sha256-4kTXjWHp5EnQuaTyMWshCOwZCImWh7vMmIDRxOUg50U=";
     };
@@ -23,7 +23,7 @@ self: super: {
       ];
     };
 
-    nativeBuildInputs = with self; [_7zz];
+    nativeBuildInputs = with final; [_7zz];
 
     unpackPhase = ''
       7zz x $src
@@ -38,10 +38,10 @@ self: super: {
   ssh_askpass = let
     version = "1.5.1";
   in
-    self.stdenv.mkDerivation {
+    final.stdenv.mkDerivation {
       inherit version;
       pname = "ssh-askpass";
-      src = self.fetchFromGitHub {
+      src = final.fetchFromGitHub {
         owner = "theseal";
         repo = "ssh-askpass";
         rev = "v${version}";
@@ -58,7 +58,7 @@ self: super: {
         substituteInPlace $out/Library/LaunchDaemons/com.github.theseal.ssh-askpass.plist --subst-var out
       '';
 
-      meta = with self.lib; {
+      meta = with final.lib; {
         description = "ssh-askpass for OS X/macOS";
         homepage = "https://github.com/theseal/ssh-askpass";
         downloadPage = "https://github.com/theseal/ssh-askpass/releases";
@@ -67,10 +67,10 @@ self: super: {
       };
     };
 
-  epsonscan2 = self.stdenv.mkDerivation {
+  epsonscan2 = final.stdenv.mkDerivation {
     pname = "epsonscan2";
     version = "0.0.1";
-    src = self.fetchurl {
+    src = final.fetchurl {
       url = "https://download.epson-europe.com/pub/download/6747/epson674793eu.dmg";
       hash = "sha256-Dzf0X4apccIE/M8EJs8V0VBxTIl8A6snKoJUsL3E/MY=";
     };
@@ -90,7 +90,7 @@ self: super: {
       ];
     };
 
-    nativeBuildInputs = with self; [xar _7zz];
+    nativeBuildInputs = with final; [xar _7zz];
 
     unpackPhase = ''
       7zz x $src
