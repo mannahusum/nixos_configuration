@@ -1,10 +1,11 @@
 {
   config,
-  lib,
-  nixpkgs,
-  nixos-anywhere,
   home-manager,
+  lib,
+  nixos-anywhere,
+  nixpkgs,
   overlays,
+  pkgs,
   sops-nix,
   ...
 }: let
@@ -39,6 +40,12 @@ in {
   };
 
   config = let
+    ipxeSnponly = pkgs.ipxe.override {
+      embedScript = "${pkgs.pixiecore.src}/pixiecore/boot.ipxe";
+      additionalTargets = {
+        "bin-x86_64-efi/snponly.efi" = "snponly.efi";
+      };
+    };
     sys = nixpkgs.lib.nixosSystem {
       system = "x86_64-linux";
       modules = [
@@ -196,6 +203,10 @@ in {
         kernel = "${build.kernel}/bzImage";
         mode = "boot";
         openFirewall = true;
+        extraArguments = [
+          "--ipxe-efi64"
+          "${ipxeSnponly}/snponly.efi"
+        ];
       };
     };
 }
