@@ -48,13 +48,12 @@
   in {
 
     boot = {
-      loader.systemd-boot.enable = true;
-      # loader.systemd-boot.enable = nixpkgs.lib.mkForce false;
-      # lanzaboote = {
-      #   configurationLimit = 10;
-      #   enable = true;
-      #   pkiBundle = "/etc/secureboot";
-      # };
+      # loader.systemd-boot.enable = true;
+      loader.systemd-boot.enable = nixpkgs.lib.mkForce false;
+      lanzaboote = {
+        configurationLimit = 10;
+        enable = true;
+      };
       initrd = {
         availableKernelModules = ["nvme" "xhci_pci" "ahci" "usbhid" "sd_mod"];
       };
