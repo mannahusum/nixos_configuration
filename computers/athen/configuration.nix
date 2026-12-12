@@ -1,0 +1,206 @@
+{
+  config,
+  disko,
+  lanzaboote,
+  lib,
+  # modulesPath,
+  nixos-hardware,
+  nixpkgs,
+  pkgs,
+  sops-nix,
+  ...
+}: {
+  imports = [
+    lanzaboote.nixosModules.lanzaboote
+    disko.nixosModules.disko
+    # (modulesPath + "/installer/scan/not-detected.nix")
+    # (modulesPath + "/profiles/base.nix")
+    sops-nix.nixosModules.sops
+    nixos-hardware.nixosModules.common-pc
+    nixos-hardware.nixosModules.common-pc-ssd
+    nixos-hardware.nixosModules.common-cpu-intel
+    nixos-hardware.nixosModules.common-gpu-nvidia-nonprime
+    ./sops.nix
+    ../disko-config.nix
+    ../shared-config-combined.nix
+    ../../modules/acme.nix
+    ../../modules/keyboard.nix
+    ../../modules/networking.nix
+    ../../modules/postfix.nix
+    ../../modules/saned.nix
+    ../../modules/serial-console.nix
+    ../../modules/sshd.nix
+    ../../modules/standard-software.nix
+    ../../modules/uefi.nix
+    ../../modules/usermount.nix
+    ../../modules/users.nix
+    ../../modules/wayland.nix
+    ../../modules/xandikos.nix
+    ../../modules/yubikey.nix
+  ];
+
+  options.hydra = {
+  };
+
+  config = let
+    byidpath = name: "/dev/disk/by-id/" + name;
+    localdrives = map byidpath ["nvme-SAMSUNG_MZVL22T0HBLB-00BH1_S643NX0Y415860" "nvme-SAMSUNG_MZVL22T0HBLB-00BH1_S643NX0Y720697"];
+  in {
+
+    boot = {
+      loader.systemd-boot.enable = true;
+      # loader.systemd-boot.enable = nixpkgs.lib.mkForce false;
+      # lanzaboote = {
+      #   configurationLimit = 10;
+      #   enable = true;
+      #   pkiBundle = "/etc/secureboot";
+      # };
+      initrd = {
+        availableKernelModules = ["nvme" "xhci_pci" "ahci" "usbhid" "sd_mod"];
+      };
+      extraModulePackages = [];
+      kernelParams = [
+        "i915.force_probe=!7d67"
+        "xe.force_probe=7d67"
+      ];
+    };
+
+    i18n = {
+      defaultLocale = "de_DE.UTF-8";
+      extraLocaleSettings = {
+        LC_COLLATE = "de_DE.UTF-8";
+        LC_CTYPE = "de_DE.UTF-8";
+      };
+    };
+
+    cakeyboard.enable = true;
+    canetworking.enable = true;
+    casoftware.enable = true;
+    casshd.enable = true;
+    cauefi.enable = true;
+    causermount.enable = true;
+    cawayland.enable = true;
+    cayubikey.enable = true;
+    capostfix = {
+      enable = true;
+      connection = "smtp.protonmail.ch:587";
+      mydomain = "catbertsen.de";
+    };
+    caserialconsole = {
+      enable = true;
+      consoleDevice = "ttyS1";
+    };
+    cadrives = {
+      enable = true;
+      boot = null;
+      system = localdrives;
+      storage = [];
+      swapsize = "72G";
+      l2arcsize = "0";
+      espsize = "1G";
+      homesFor = ["christian" "marianne"];
+    };
+    services = {
+      pcscd.enable = true;
+      printing = {
+        enable = true;
+      };
+      fwupd = {
+        enable = true;
+      };
+      xserver.videoDrivers = ["nvidia" "xe"];
+      systembus-notify.enable = true;
+      # smartd = {
+      #   enable = true;
+      #   autodetect = false;
+      #   devices = map (drive: {device = drive;}) localdrives;
+      #   notifications.systembus-notify.enable = true;
+      #   notifications.mail = {
+      #     enable = true;
+      #     sender = "hydra@catbertsen.de";
+      #     recipient = "christian@wudika.de";
+      #   };
+      # };
+    };
+    nix.buildMachines = [
+      {
+        hostName = "mini.local";
+        sshUser = "christianalbertsen";
+        systems = ["aarch64-darwin" "aarch64-linux"];
+        supportedFeatures = ["apple-virt" "nixos-test"];
+      }
+    ];
+
+    networking = {
+      useNetworkd = true;
+      firewall.enable = lib.mkForce false;
+      hostId = "17c71f1f";
+      hostName = "athen";
+      useDHCP = nixpkgs.lib.mkDefault true;
+    };
+
+
+    hardware = {
+      enableRedistributableFirmware = true;
+      graphics = {
+        enable = true;
+        extraPackages = with pkgs; [
+          libvdpau-va-gl
+        ];
+        extraPackages32 = with pkgs; [
+          driversi686Linux.libvdpau-va-gl
+        ];
+      };
+      intelgpu = {
+        driver = "xe";
+        loadInInitrd = true;
+      };
+      nvidia = {
+        open = true;
+        modesetting.enable = false;
+        nvidiaPersistenced = true;
+        package = config.boot.kernelPackages.nvidiaPackages.production;
+      };
+      printers = {
+        ensurePrinters = [
+          {
+            name = "kyocera5021cdw";
+            location = "Yorckstraße 38, Arbeitszimmer";
+            deviceUri = "dnssd://Kyocera%20ECOSYS%20P5021cdw._ipp._tcp.local/?uuid=4509a320-0061-004d-0036-0025074fb3d9";
+            model = "everywhere";
+          }
+        ];
+        ensureDefaultPrinter = "kyocera5021cdw";
+      };
+    };
+    environment = {
+      systemPackages = with pkgs; [
+        lm_sensors
+        mokutil
+        sbsigntool
+        vulkan-validation-layers
+      ];
+      variables = {
+        WLR_RENDERER = "vulkan";
+      };
+      etc."sysconfig/lm_sensors" = {
+        text = ''
+          # Generated by sensors-detect on Fri Feb 20 01:13:56 2026
+          # This file is sourced by /etc/init.d/lm_sensors and defines the modules to
+          # be loaded/unloaded.
+          #
+          # The format of this file is a shell script that simply defines variables:
+          # HWMON_MODULES for hardware monitoring driver modules, and optionally
+          # BUS_MODULES for any required bus driver module (for example for I2C or SPI).
+
+          HWMON_MODULES="nct6775"
+        '';
+        user = "root";
+        mode = "0644";
+      };
+    };
+
+    system.stateVersion = "23.11";
+  };
+}
+

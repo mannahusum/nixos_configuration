@@ -14,12 +14,19 @@ in {
         Whether to use my general way of partitioning
       '';
     };
+    consoleDevice = lib.mkOption {
+      type = lib.types.enum [ "ttyS0" "ttyS1" ];
+      default = "ttyS0";
+      description = ''
+        Which device to connect the serial console to
+      '';
+    };
   };
 
   config = lib.mkIf cfg.enable {
     # Enable serial console on ttyS0
     boot.kernelParams = [
-      "console=ttyS0,115200"
+      "console=${cfg.consoleDevice},115200"
     ];
 
     # Disable the upstream getty module's automatic configuration for serial-getty@
@@ -29,7 +36,7 @@ in {
     };
 
     # Configure our own serial-getty@ttyS0 service
-    systemd.services."serial-getty@ttyS0" = {
+    systemd.services."serial-getty@${cfg.consoleDevice}" = {
       enable = true;
       wantedBy = ["getty.target"];
       after = ["systemd-user-sessions.service"];
@@ -37,12 +44,12 @@ in {
       serviceConfig = {
         Type = "idle";
         Restart = "always";
-        Environment = "TERM=alacritty";
-        ExecStart = "${pkgs.util-linux}/bin/agetty --login-program ${pkgs.shadow}/bin/login --noclear --keep-baud ttyS0 115200,57600,38400,9600 vt220";
-        UtmpIdentifier = "ttyS0";
+        Environment = "TERM=xterm-256color";
+        ExecStart = "${pkgs.util-linux}/bin/agetty --login-program ${pkgs.shadow}/bin/login --noclear --keep-baud ${cfg.consoleDevice} 115200,57600,38400,9600 vt220";
+        UtmpIdentifier = "${cfg.consoleDevice}";
         StandardInput = "tty";
         StandardOutput = "tty";
-        TTYPath = "/dev/ttyS0";
+        TTYPath = "/dev/${cfg.consoleDevice}";
         TTYReset = "yes";
         TTYVHangup = "yes";
         IgnoreSIGPIPE = "no";

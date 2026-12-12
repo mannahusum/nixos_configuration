@@ -294,16 +294,16 @@
               inherit automatic-ripping-machine disko home-manager lanzaboote nixpkgs nixpkgs-makemkv overlays sops-nix;
             };
           };
-        alexandretta = let
+        athen = let
           system = "x86_64-linux";
         in
           inputs.nixpkgs.lib.nixosSystem {
             inherit system;
             modules = [
-              ./computers/alexandretta/configuration.nix
+              ./computers/athen/configuration.nix
             ];
             specialArgs = {
-              inherit automatic-ripping-machine disko home-manager lanzaboote nixpkgs nixpkgs-makemkv overlays sops-nix;
+              inherit disko home-manager lanzaboote nixpkgs nixos-hardware overlays sops-nix;
             };
           };
         odysseus = let

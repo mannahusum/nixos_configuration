@@ -49,6 +49,9 @@
     boot = {
       lanzaboote = {
         enable = true;
+        settings = {
+          secure-boot-enroll = "force";
+        };
       };
       supportedFilesystems = ["zfs"];
       loader = {
