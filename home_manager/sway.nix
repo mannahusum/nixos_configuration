@@ -25,10 +25,32 @@
     bemenu = "${lib.getExe' pkgs.bemenu "bemenu-run"}";
     shotman = "${pkgs.shotman.out}/bin/shotman";
     zenity = "${pkgs.zenity.out}/bin/zenity";
+
+    ikvm-keymap-switcher = pkgs.writeShellScriptBin "ikvm-keymap-switcher" ''
+      # Prevent duplicate instances on Sway config reload
+      ${pkgs.procps}/bin/pkill -f "swaymsg -t subscribe -m \[\"window\"\]" || true
+
+      # Index 0 = de(neo), Index 2 = us (adjust if your layout order differs)
+      NEO_INDEX=0
+      STD_INDEX=2
+
+      ${pkgs.sway}/bin/swaymsg -t subscribe -m '["window"]' | ${pkgs.jq}/bin/jq --unbuffered -r '
+        select(.change == "focus" or .change == "title") |
+        .container |
+        select(.focused == true) |
+        "\(.app_id // "")|\(.name // "")"
+      ' | while IFS='|' read -r app title; do
+        if [[ "$app" == "google-chrome" && "$title" == "Remote KVM"* ]]; then
+          ${pkgs.sway}/bin/swaymsg "input type:keyboard xkb_switch_layout $STD_INDEX" >/dev/null
+        else
+          ${pkgs.sway}/bin/swaymsg "input type:keyboard xkb_switch_layout $NEO_INDEX" >/dev/null
+        fi
+      done
+    '';
   in
     lib.mkIf cfg.enable {
       home.sessionVariables = {
-        XKB_DEFAULT_LAYOUT = "de,de,gr";
+        XKB_DEFAULT_LAYOUT = "de,de,us";
         XKB_DEFAULT_MODEL = "pc105";
         XKB_DEFAULT_VARIANT = "neo,,";
         XKB_DEFAULT_OPTIONS = ",,";
@@ -77,15 +99,17 @@
           };
         };
         extraSessionCommands = ''
-                 XKB_DEFAULT_LAYOUT="de,de,gr";
+                 XKB_DEFAULT_LAYOUT="de,de,us";
                  XKB_DEFAULT_MODEL="pc105";
                  XKB_DEFAULT_VARIANT="neo,,";
                  XKB_DEFAULT_OPTIONS=",,";
-          WLR_RENDERER=vulkan;
+          # WLR_RENDERER=vulkan;
         '';
         extraConfig = ''
+          exec_always ${ikvm-keymap-switcher}/bin/ikvm-keymap-switcher
+
           input "type:keyboard" {
-            xkb_layout de,de,gr
+            xkb_layout de,de,us
             xkb_model pc105
             xkb_variant neo,,
             xkb_options ,,

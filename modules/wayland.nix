@@ -104,7 +104,7 @@ in {
 
     myswayconfig = pkgs.writeText "greetd-sway-config" ''
       # `-l` activates layer-shell mode. Notice that `swaymsg exit` will run after gtkgreet.
-      exec "${pkgs.lib.getExe' pkgs.regreet "regreet"}; swaymsg exit"
+      exec "${pkgs.lib.getExe' pkgs.coreutils "sleep"} 0.5 && ${pkgs.lib.getExe' pkgs.regreet "regreet"} 2> /var/log/regreet/stderr.log; swaymsg exit"
 
       bindsym Mod4+shift+e exec swaynag \
       -t warning \
@@ -117,8 +117,7 @@ in {
     myswaycommand = pkgs.writeShellScriptBin "mysway" ''
       ${cfg.keyboardSettings}
       ${cfg.graphicsSettings}
-      ${pkgs.sway.out}/bin/sway --config ${myswayconfig} --unsupported-gpu
-      ${pkgs.coreutils.out}/bin/sleep 60
+      exec ${pkgs.sway.out}/bin/sway --config ${myswayconfig} --unsupported-gpu
     '';
   in
     lib.mkMerge [

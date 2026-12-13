@@ -26,14 +26,14 @@ in {
     }
     (lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
       services.xserver.xkb = {
-        layout = "de,de,gr";
+        layout = "de,de,us";
         model = "pc105";
         variant = "neo,,";
         options = ",,";
       };
       console.useXkbConfig = true;
       cawayland.keyboardSettings = ''
-        XKB_DEFAULT_LAYOUT="de,de,gr"
+        XKB_DEFAULT_LAYOUT="de,de,us"
         XKB_DEFAULT_MODEL="pc105"
         XKB_DEFAULT_VARIANT="neo,,"
         XKB_DEFAULT_OPTIONS=",,"
