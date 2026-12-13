@@ -10,12 +10,12 @@
 }: {
   imports = [
     disko.nixosModules.disko
-    ../disko-config.nix
     ./fileshare-classic.nix
     lanzaboote.nixosModules.lanzaboote
     ../../modules/acme.nix
     ../../modules/arm.nix
     ../../modules/backup-client.nix
+    ../../modules/cadrives.nix
     ../../modules/dlna.nix
     ../../modules/postfix.nix
     ../../modules/keyboard.nix
@@ -103,7 +103,7 @@
     cawayland = {
       enable = true;
       graphicsSettings = ''
-        export WLR_DRM_DEVICES="/dev/dri/$(${pkgs.intel-gpu-tools}/bin/lsgpu | grep 102b:0522 | head -n 1 | cut -d' ' -f1)"
+        export WLR_DRM_DEVICES="/dev/dri/$(${pkgs.intel-gpu-tools}/bin/lsgpu | grep 102b:0522 | grep -oE 'card[0-9]+' | head -n 1)"
       '';
     };
 

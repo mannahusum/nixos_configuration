@@ -119,13 +119,6 @@ in {
   };
 
   config = mkIf cfg.enable {
-    ca.neovim.functionality.enable = cfg.desktop;
-    ca.neovim.git.enable = cfg.desktop;
-    ca.neovim.integration.enable = cfg.desktop;
-    ca.neovim.ui.enable = cfg.desktop;
-    ca.neovim.completion.enable = cfg.desktop;
-    ca.neovim.ai.enable = cfg.desktop;
-
     systemd.user.services = {
       nvim = mkIf cfg.backgroundservice {
         Unit = {
@@ -280,16 +273,28 @@ in {
       '';
     };
 
-    ca.bash.enable = true;
-    ca.bash.extraProfile.downloadVimConfiguration = hm.dag.entryAfter ["gpgForwardedSockets"] ''
-      if [ ! -e ${config.xdg.configHome}/nvim ]; then
-          mkdir -p ${config.xdg.configHome}
-          cp -R "${vimrc_stuff}" "${config.xdg.configHome}/nvim"
-          chmod -R u+rw "${config.xdg.configHome}/nvim"
-          mkdir -p "${config.xdg.configHome}/nvim/spell"
-          ${spell_attrs_to_cp "${config.xdg.configHome}"}
-          ${config.programs.neovim.finalPackage}/bin/nvim +"call dein#install()" +qall
-      fi
-    '';
+    ca = {
+      neovim = {
+        functionality.enable = cfg.desktop;
+        git.enable = cfg.desktop;
+        integration.enable = cfg.desktop;
+        ui.enable = cfg.desktop;
+        completion.enable = cfg.desktop;
+        ai.enable = cfg.desktop;
+      };
+      bash = {
+        enable = true;
+        extraProfile.downloadVimConfiguration = hm.dag.entryAfter ["gpgForwardedSockets"] ''
+          if [ ! -e ${config.xdg.configHome}/nvim ]; then
+              mkdir -p ${config.xdg.configHome}
+              cp -R "${vimrc_stuff}" "${config.xdg.configHome}/nvim"
+              chmod -R u+rw "${config.xdg.configHome}/nvim"
+              mkdir -p "${config.xdg.configHome}/nvim/spell"
+              ${spell_attrs_to_cp "${config.xdg.configHome}"}
+              ${config.programs.neovim.finalPackage}/bin/nvim +"call dein#install()" +qall
+          fi
+        '';
+      };
+    };
   };
 }

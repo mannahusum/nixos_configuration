@@ -64,6 +64,13 @@ in {
         List of users for which to create home drives
       '';
     };
+    ext4size = lib.mkOption {
+      type = lib.types.strMatching "[0-9]+[KMGTP]?";
+      default = "0";
+      description = ''
+        Size of raw ext4 partition per system drive (e.g., for LLM O_DIRECT weights)
+      '';
+    };
   };
 
   config = let
@@ -168,17 +175,33 @@ in {
                     size = cfg.l2arcsize;
                     content = {
                       type = "luks";
-                      name = "l2arc${builtins.toString counter}";
+                      name = "l2arc${toString counter}";
                       initrdUnlock = true;
                       passwordFile = "/tmp/secret.key";
                       settings.allowDiscards = true;
+                    };
+                  };
+                  ext4 = lib.mkIf (cfg.ext4size != "0") {
+                    size = cfg.ext4size;
+                    content = {
+                      type = "luks";
+                      name = "nvme${toString counter}";
+                      initrdUnlock = true;
+                      passwordFile = "/tmp/secret.key";
+                      settings.allowDiscards = true;
+                      content = {
+                        type = "filesystem";
+                        format = "ext4";
+                        mountpoint = "/nvme${toString counter}";
+                        mountOptions = [ "noatime" ];
+                      };
                     };
                   };
                   rpool = {
                     size = "100%";
                     content = {
                       type = "luks";
-                      name = "rpool${builtins.toString counter}";
+                      name = "rpool${toString counter}";
                       initrdUnlock = true;
                       passwordFile = "/tmp/secret.key";
                       settings.allowDiscards = true;
@@ -202,7 +225,7 @@ in {
                   size = "100%";
                   content = {
                     type = "luks";
-                    name = "tank${builtins.toString counter}";
+                    name = "tank${toString counter}";
                     passwordFile = "/tmp/secret.key";
                     initrdUnlock = true;
                     settings.allowDiscards = true;

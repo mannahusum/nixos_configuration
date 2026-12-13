@@ -10,7 +10,7 @@
   ...
 }: {
   imports = [
-    ../disko-config.nix
+    ../../modules/cadrives.nix
     disko.nixosModules.disko
     lanzaboote.nixosModules.lanzaboote
     ../../modules/acme.nix

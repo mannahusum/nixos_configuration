@@ -95,19 +95,19 @@ in {
     } // lib.optionalAttrs (! isNull cfg.sshKey) {
       buildMachines = [
         {
+          inherit (cfg) sshKey;
           hostName = "mini-builder";
           maxJobs = 9;
           protocol = "ssh";
-          sshKey = cfg.sshKey;
           sshUser = "christianalbertsen";
           supportedFeatures = ["nixos-test" "apple-virt"];
           systems = ["aarch64-darwin"];
         }
         {
+          inherit (cfg) sshKey;
           hostName = "mini-linux";
           maxJobs = 9;
           protocol = "ssh-ng";
-          sshKey = cfg.sshKey;
           sshUser = "builder";
           supportedFeatures = ["nixos-test" "benchmark" "big-parallel" "kvm" "gccarch-armv8-a"];
           systems = ["aarch64-linux"];

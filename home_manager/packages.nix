@@ -80,14 +80,14 @@ in {
         yarn
         yubikey-manager
       ]
-      ++ lib.optionals (stdenv.hostPlatform.isLinux) [
+      ++ lib.optionals stdenv.hostPlatform.isLinux [
         bmaptool
         cadaver
         dmidecode
         lsscsi
         psmisc
       ]
-      ++ lib.optionals (cfg.desktop) [
+      ++ lib.optionals cfg.desktop [
         adoptopenjdk-icedtea-web
         pandoc
         pdftk

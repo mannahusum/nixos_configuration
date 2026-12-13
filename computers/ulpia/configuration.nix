@@ -11,12 +11,12 @@
 }: {
   imports = [
     disko.nixosModules.disko
-    ../disko-config.nix
     ./fileshare-classic.nix
     lanzaboote.nixosModules.lanzaboote
     ../../modules/acme.nix
     ../../modules/arm.nix
     ../../modules/backup-server.nix
+    ../../modules/cadrives.nix
     ../../modules/dlna.nix
     ../../modules/postfix.nix
     ../../modules/keyboard.nix

@@ -11,7 +11,7 @@
 }: {
   imports = [
     disko.nixosModules.disko
-    ../disko-config.nix
+    ../../modules/cadrives.nix
     lanzaboote.nixosModules.lanzaboote
     (modulesPath + "/profiles/base.nix")
     ../../modules/postfix.nix

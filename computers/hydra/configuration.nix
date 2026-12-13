@@ -16,9 +16,9 @@
     (modulesPath + "/profiles/base.nix")
     sops-nix.nixosModules.sops
     ./sops.nix
-    ../disko-config.nix
     ../shared-config-combined.nix
     ../../modules/acme.nix
+    ../../modules/cadrives.nix
     ../../modules/gigabyte_nuc_thermal_cap.nix
     ../../modules/gitea.nix
     ../../modules/keyboard.nix

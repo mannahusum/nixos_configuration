@@ -21,11 +21,11 @@ in {
 
   config = lib.mkIf cfg.enable {
     programs.ssh =
-      (lib.optionalAttrs (pkgs.stdenv.hostPlatform.isLinux) {
+      (lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
         setXAuthLocation = true;
         enableAskPassword = true;
       })
-      // (lib.optionalAttrs (pkgs.stdenv.hostPlatform.isDarwin) {
+      // (lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
         extraConfig = ''
           XAuthLocation ${pkgs.xauth}/bin/xauth
         '';
@@ -35,7 +35,7 @@ in {
       {
         openssh.enable = true;
       }
-      // lib.optionalAttrs (pkgs.stdenv.hostPlatform.isLinux) {
+      // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
         openssh = {
           enable = true;
           openFirewall = true;
@@ -49,6 +49,6 @@ in {
           };
         };
       };
-    environment.systemPackages = lib.optional (pkgs.stdenv.hostPlatform.isDarwin) pkgs.ssh_askpass;
+    environment.systemPackages = lib.optional pkgs.stdenv.hostPlatform.isDarwin pkgs.ssh_askpass;
   };
 }
