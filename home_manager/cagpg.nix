@@ -111,21 +111,33 @@ in {
               ${optionalString cfg.createForwardPath "mkdir -p ${cfg.forwardTo}"}
 
               override_gpg_sockets() {
-                  local key dirname path
-                  local -A gpg_replacement_paths=([agent-socket]=${cfg.forwardTo}/S.gpg-agent [agent-extra-socket]=${cfg.forwardTo}/S.gpg-agent.extra [agent-ssh-socket]=${cfg.forwardTo}/ssh-agent)
+                  local key dirname path new
+                  local -A gpg_replacement_paths=(
+                      [agent-socket]=/home/christian/.forwarded-sockets/S.gpg-agent
+                      [agent-extra-socket]=/home/christian/.forwarded-sockets/S.gpg-agent.extra
+                      [agent-ssh-socket]=/home/christian/.forwarded-sockets/ssh-agent
+                  )
                   for key in "''${!gpg_replacement_paths[@]}"; do
-                      path="$(${pkgs.gnupg}/bin/gpgconf --list-dir ''${key})"
+                      path="$(${pkgs.lib.getExe' pkgs.gnupg "gpgconf"} --list-dir "''${key}")"
                       new="''${gpg_replacement_paths[$key]}"
-                      if [ -n "''${path}" -a -n "''${new}" ]; then
-                          dirname="$(${pkgs.coreutils}/bin/dirname "''${path}")"
-                      if [ -d "''${dirname}" ]; then
-                          ${pkgs.coreutils}/bin/rm -f "''${path}" || true
-                          ${pkgs.coreutils}/bin/printf '%%Assuan%%\nsocket='"''${new}"'\n' >"''${path}"
-                      fi
+                      # Only create the Assuan redirector if the forwarded socket is actually alive
+                      if [ -n "''${path}" ] && [ -n "''${new}" ] && test_socket "''${key}" "''${new}"; then
+                          dirname="$(${pkgs.lib.getExe' pkgs.coreutils "dirname"} "''${path}")"
+                          if [ -d "''${dirname}" ]; then
+                              ${pkgs.lib.getExe' pkgs.coreutils "rm"} -f "''${path}" || true
+                              ${pkgs.lib.getExe' pkgs.coreutils "printf"} '%%Assuan%%\nsocket=%s\n' "''${new}" >"''${path}"
+                          fi
                       fi
                   done
-                  if [ -n "''${gpg_replacement_paths[agent-ssh-socket]}" ]; then
+
+                  # Only override SSH_AUTH_SOCK if the forwarded GPG ssh-agent socket is actually live,
+                  # OR if no valid SSH_AUTH_SOCK (such as from ssh -A) is currently set.
+                  if test_socket "agent-ssh-socket" "''${gpg_replacement_paths[agent-ssh-socket]}"; then
                       export SSH_AUTH_SOCK="''${gpg_replacement_paths[agent-ssh-socket]}"
+                  elif [ -z "''${SSH_AUTH_SOCK}" ] || ! test_socket "agent-ssh-socket" "''${SSH_AUTH_SOCK}"; then
+                      if [ -n "''${gpg_replacement_paths[agent-ssh-socket]}" ]; then
+                          export SSH_AUTH_SOCK="''${gpg_replacement_paths[agent-ssh-socket]}"
+                      fi
                   fi
               }
 
