@@ -20,14 +20,14 @@ in {
     };
     serverAddress = lib.mkOption {
       type = lib.types.str;
-      default = "alexandretta.local";
+      default = "alexandria.local";
       description = ''
         Server to push the backups to
       '';
     };
     serverHostkey = lib.mkOption {
       type = lib.types.path;
-      default = ../computers/alexandretta/extra-files/etc/ssh/ssh_host_ed25519_key.pub;
+      default = ../computers/alexandria/extra-files/etc/ssh/ssh_host_ed25519_key.pub;
       description = ''
         SSH HostKey of the backup server
       '';

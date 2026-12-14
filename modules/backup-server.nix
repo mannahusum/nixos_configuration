@@ -16,7 +16,7 @@ in {
     };
     username = lib.mkOption {
       type = lib.types.str;
-      default = "alexandretta.local";
+      default = "alexandria.local";
       description = ''
         username the client connects as
       '';

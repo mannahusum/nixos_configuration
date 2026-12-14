@@ -19,7 +19,7 @@ in {
     };
     name = lib.mkOption {
       type = lib.types.str;
-      default = "Alexandretta";
+      default = "Alexandria";
       description = ''
         Friendly name of Sharing Service
       '';
