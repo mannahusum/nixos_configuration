@@ -35,7 +35,7 @@
     ../../modules/usermount.nix
     ../../modules/users.nix
     ../../modules/wayland.nix
-    ../../modules/xandikos.nix
+    ../../modules/xolotl.nix
     ../../modules/yubikey.nix
   ];
 
@@ -108,15 +108,21 @@
       '';
     };
 
-    systemd.services.greetd.environment = {
-      # 1. Disable GTK4's GStreamer media backend so gtk_gst_media_file never runs
-      GTK_MEDIA = "none";
+    systemd = {
+      settings.Manager = {
+        DefaultLimitMEMLOCK = "infinity";
+      };
 
-      # 2. Give greeter a writable cache directory so Mesa/GLib don't fail on /var/empty/.cache
-      XDG_CACHE_HOME = "/tmp/greeter-cache";
+      services.greetd.environment = {
+        # 1. Disable GTK4's GStreamer media backend so gtk_gst_media_file never runs
+        GTK_MEDIA = "none";
 
-      # 3. Keep Cairo software rendering for ASPEED iKVM
-      GSK_RENDERER = "cairo";
+        # 2. Give greeter a writable cache directory so Mesa/GLib don't fail on /var/empty/.cache
+        XDG_CACHE_HOME = "/tmp/greeter-cache";
+
+        # 3. Keep Cairo software rendering for ASPEED iKVM
+        GSK_RENDERER = "cairo";
+      };
     };
 
     cayubikey.enable = true;
@@ -161,6 +167,7 @@
       #     recipient = "christian@wudika.de";
       #   };
       # };
+      xolotl.enable = true;
     };
     nix.buildMachines = [
       {
@@ -273,6 +280,11 @@
         '';
       };
     };
+    security.pam.loginLimits = [
+      { domain = "*"; item = "memlock"; type = "soft"; value = "unlimited"; }
+      { domain = "*"; item = "memlock"; type = "hard"; value = "unlimited"; }
+    ];
+
 
     system.stateVersion = "23.11";
   };
