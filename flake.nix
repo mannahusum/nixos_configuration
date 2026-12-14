@@ -8,9 +8,6 @@
     nixpkgs = {
       url = "nixpkgs/nixos-26.11";
     };
-    nixpkgs-makemkv = {
-      url = "github:NixOS/nixpkgs/ed9d88e5ee5dd5aa71c807c6f60c9c5cf58d3676";
-    };
     flake-utils = {
       url = "github:numtide/flake-utils";
     };
@@ -66,7 +63,6 @@
     nixos-hardware,
     nixos-luks-yk,
     nixpkgs,
-    nixpkgs-makemkv,
     self,
     sops-nix,
     ...
@@ -283,7 +279,7 @@
               ./computers/alexandria/configuration.nix
             ];
             specialArgs = {
-              inherit automatic-ripping-machine disko home-manager lanzaboote nixos-anywhere nixpkgs nixpkgs-makemkv overlays sops-nix;
+              inherit automatic-ripping-machine disko home-manager lanzaboote nixos-anywhere nixpkgs overlays sops-nix;
             };
           };
         ulpia = let
@@ -295,7 +291,7 @@
               ./computers/ulpia/configuration.nix
             ];
             specialArgs = {
-              inherit automatic-ripping-machine disko home-manager lanzaboote nixos-anywhere nixpkgs nixpkgs-makemkv overlays sops-nix;
+              inherit automatic-ripping-machine disko home-manager lanzaboote nixos-anywhere nixpkgs overlays sops-nix;
             };
           };
         athen = let

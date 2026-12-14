@@ -15,7 +15,7 @@ in {
       type = lib.types.bool;
       default = false;
       description = ''
-        Whether there are domains to request a certificate for
+        Whether to install the standard software on this computer
       '';
     };
     # domains = lib.mkOption {

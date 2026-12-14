@@ -6,12 +6,16 @@
 }: let
   cfg = config.cabackupserver;
 in {
+  imports = [
+    ./sshd.nix
+  ];
+
   options.cabackupserver = {
     enable = lib.mkOption {
       type = lib.types.bool;
       default = false;
       description = ''
-        Whether this computer should backup itself to somewhere
+        Whether this computer should receive backups from other computers
       '';
     };
     username = lib.mkOption {

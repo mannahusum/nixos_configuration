@@ -315,22 +315,6 @@
         "type": "github"
       }
     },
-    "nixpkgs-makemkv": {
-      "locked": {
-        "lastModified": 1728053307,
-        "narHash": "sha256-uaqS4e2se1NuTWMhR3xV8VNBqtI599mNqx7WR50mHyc=",
-        "owner": "NixOS",
-        "repo": "nixpkgs",
-        "rev": "ed9d88e5ee5dd5aa71c807c6f60c9c5cf58d3676",
-        "type": "github"
-      },
-      "original": {
-        "owner": "NixOS",
-        "repo": "nixpkgs",
-        "rev": "ed9d88e5ee5dd5aa71c807c6f60c9c5cf58d3676",
-        "type": "github"
-      }
-    },
     "nixpkgs_2": {
       "locked": {
         "lastModified": 1789546076,
@@ -410,7 +394,6 @@
         "nixos-hardware": "nixos-hardware",
         "nixos-luks-yk": "nixos-luks-yk",
         "nixpkgs": "nixpkgs_3",
-        "nixpkgs-makemkv": "nixpkgs-makemkv",
         "sops-nix": "sops-nix"
       }
     },
