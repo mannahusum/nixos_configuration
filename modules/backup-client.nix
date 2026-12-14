@@ -7,7 +7,6 @@
   cfg = config.cabackupclient;
 in {
   imports = [
-    ./sshd.nix
   ];
 
   options.cabackupclient = {

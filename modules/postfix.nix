@@ -6,9 +6,6 @@
   cfg = config.capostfix;
 in {
   imports = [
-    ./acme.nix
-    ./nginx.nix
-    ./postgres.nix
   ];
 
   options.capostfix = {
@@ -16,14 +13,14 @@ in {
       type = lib.types.bool;
       default = false;
       description = ''
-        Whether giteo should be running on this server
+        Whether postfix should be running on this server
       '';
     };
     connection = lib.mkOption {
       type = lib.types.str;
       default = "smtp.protonmail.ch:587";
       description = ''
-        Host and port to connect to in order to deliver the emaul
+        Host and port to connect to in order to deliver the email
       '';
     };
     mydomain = lib.mkOption {

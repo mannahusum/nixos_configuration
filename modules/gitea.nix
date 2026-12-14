@@ -16,7 +16,7 @@ in {
       type = lib.types.bool;
       default = false;
       description = ''
-        Whether giteo should be running on this server
+        Whether gitea should be running on this server
       '';
     };
     domain = lib.mkOption {

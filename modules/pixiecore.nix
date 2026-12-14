@@ -18,7 +18,7 @@ in {
       type = lib.types.bool;
       default = false;
       description = ''
-        Whether giteo should be running on this server
+        Whether pixiecore should be running on this server
       '';
     };
     port = lib.mkOption {
@@ -26,7 +26,7 @@ in {
       default = 64172;
       example = 65533;
       description = ''
-        status-port used by pixiecore
+        port used by pixiecore
       '';
     };
     statusPort = lib.mkOption {

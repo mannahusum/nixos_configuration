@@ -6,7 +6,6 @@
   cfg = config.casaned;
 in {
   imports = [
-    ./users.nix
   ];
 
   options.casaned = {

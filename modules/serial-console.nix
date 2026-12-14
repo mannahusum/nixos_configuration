@@ -11,11 +11,11 @@ in {
       type = lib.types.bool;
       default = false;
       description = ''
-        Whether to use my general way of partitioning
+        Whether to enable a serial console on this computer
       '';
     };
     consoleDevice = lib.mkOption {
-      type = lib.types.enum [ "ttyS0" "ttyS1" ];
+      type = lib.types.enum ["ttyS0" "ttyS1"];
       default = "ttyS0";
       description = ''
         Which device to connect the serial console to

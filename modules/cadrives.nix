@@ -25,7 +25,7 @@ in {
       type = lib.types.listOf lib.types.str;
       default = [];
       description = ''
-        The drives being used for for system installation
+        The drives being used for system installation
       '';
     };
     storage = lib.mkOption {
@@ -193,7 +193,7 @@ in {
                         type = "filesystem";
                         format = "ext4";
                         mountpoint = "/nvme${toString counter}";
-                        mountOptions = [ "noatime" ];
+                        mountOptions = ["noatime"];
                       };
                     };
                   };

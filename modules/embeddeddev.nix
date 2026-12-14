@@ -14,7 +14,7 @@ in {
       type = lib.types.bool;
       default = false;
       description = ''
-        Whether there are domains to request a certificate for
+        Whether to install embedded development tools on this computer
       '';
     };
     sshKey = lib.mkOption {
@@ -67,7 +67,7 @@ in {
       })
     ];
 
-    programs.ssh =  lib.optionalAttrs (! isNull cfg.sshKey) {
+    programs.ssh = lib.optionalAttrs (! isNull cfg.sshKey) {
       extraConfig = let
         builderConfig = pkgs.writeTextFile {
           name = "10-mini-builder.conf";
@@ -90,31 +90,33 @@ in {
         Include ${builderConfig.out}/10-mini-builder.conf
       '';
     };
-    nix = {
-      settings.extra-platforms = [ "armv7l-linux" ];
-    } // lib.optionalAttrs (! isNull cfg.sshKey) {
-      buildMachines = [
-        {
-          inherit (cfg) sshKey;
-          hostName = "mini-builder";
-          maxJobs = 9;
-          protocol = "ssh";
-          sshUser = "christianalbertsen";
-          supportedFeatures = ["nixos-test" "apple-virt"];
-          systems = ["aarch64-darwin"];
-        }
-        {
-          inherit (cfg) sshKey;
-          hostName = "mini-linux";
-          maxJobs = 9;
-          protocol = "ssh-ng";
-          sshUser = "builder";
-          supportedFeatures = ["nixos-test" "benchmark" "big-parallel" "kvm" "gccarch-armv8-a"];
-          systems = ["aarch64-linux"];
-        }
-      ];
-      distributedBuilds = true;
-    };
-    boot.binfmt.emulatedSystems = [ "armv7l-linux" ];
+    nix =
+      {
+        settings.extra-platforms = ["armv7l-linux"];
+      }
+      // lib.optionalAttrs (! isNull cfg.sshKey) {
+        buildMachines = [
+          {
+            inherit (cfg) sshKey;
+            hostName = "mini-builder";
+            maxJobs = 9;
+            protocol = "ssh";
+            sshUser = "christianalbertsen";
+            supportedFeatures = ["nixos-test" "apple-virt"];
+            systems = ["aarch64-darwin"];
+          }
+          {
+            inherit (cfg) sshKey;
+            hostName = "mini-linux";
+            maxJobs = 9;
+            protocol = "ssh-ng";
+            sshUser = "builder";
+            supportedFeatures = ["nixos-test" "benchmark" "big-parallel" "kvm" "gccarch-armv8-a"];
+            systems = ["aarch64-linux"];
+          }
+        ];
+        distributedBuilds = true;
+      };
+    boot.binfmt.emulatedSystems = ["armv7l-linux"];
   };
 }

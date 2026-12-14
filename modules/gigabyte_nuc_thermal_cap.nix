@@ -14,21 +14,21 @@ in {
       type = lib.types.bool;
       default = false;
       description = ''
-        Whether there are domains to request a certificate for
+        Whether to apply thermal and power caps on a Ryzen-based NUC
       '';
     };
   };
 
   config = lib.mkIf cfg.enable {
     # Ensure the ryzenadj package is installed on the system
-    environment.systemPackages = [ pkgs.ryzenadj ];
+    environment.systemPackages = [pkgs.ryzenadj];
 
     # Create a declarative systemd service to apply constraints on startup
     systemd.services.ryzen-thermal-cap = {
       description = "Apply strict temperature and power caps to Ryzen 4800U Build System";
-      wantedBy = [ "multi-user.target" ];
-      after = [ "systemd-modules-load.service" ];
-      
+      wantedBy = ["multi-user.target"];
+      after = ["systemd-modules-load.service"];
+
       # Ryzenadj requires root privileges to write to CPU registers
       serviceConfig = {
         Type = "oneshot";

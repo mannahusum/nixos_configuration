@@ -13,7 +13,7 @@ in {
       type = lib.types.bool;
       default = false;
       description = ''
-        Whether there are domains to request a certificate for
+        Whether to enable network discovery and DNS resolution on this computer
       '';
     };
   };

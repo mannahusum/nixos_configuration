@@ -14,7 +14,7 @@ in {
       type = lib.types.bool;
       default = false;
       description = ''
-        Whether there are domains to request a certificate for
+        Whether to configure UEFI boot on this computer
       '';
     };
     # domains = lib.mkOption {

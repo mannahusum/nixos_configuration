@@ -7,7 +7,6 @@
   cfg = config.causermount;
 in {
   imports = [
-    ./users.nix
   ];
 
   options.causermount = {
