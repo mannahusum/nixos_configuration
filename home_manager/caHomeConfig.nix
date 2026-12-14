@@ -19,6 +19,7 @@
     ./chrome.nix
     ./filebot.nix
     ./neovim.nix
+    ./opencode.nix
     ./packages.nix
     ./passwordstore.nix
     ./sway.nix
@@ -56,5 +57,8 @@
     pass.enable = true;
     ssh.enable = true;
     sway.enable = ui;
+  };
+  programs.opencode.xolotl = {
+    enable = true;
   };
 }
