@@ -15,6 +15,7 @@
     lanzaboote.nixosModules.lanzaboote
     ../../modules/acme.nix
     ../../modules/arm.nix
+    ../../modules/backup-client.nix
     ../../modules/backup-server.nix
     ../../modules/cadrives.nix
     ../../modules/dlna.nix
@@ -95,6 +96,12 @@
       enable = true;
       connection = "smtp.protonmail.ch:587";
       mydomain = "catbertsen.de";
+    };
+    cabackupclient = {
+      serverAddress = "alexandria.local";
+      serverHostkey = ../alexandria/extra-files/etc/ssh/ssh_host_ed25519_key.pub;
+      remoteUser = "alexandria-backup";
+      dataSets = ["tank/media" "rpool/home"];
     };
     cabackupserver = {
       enable = true;

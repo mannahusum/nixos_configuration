@@ -60,5 +60,7 @@
   };
   programs.opencode.xolotl = {
     enable = true;
+    contextLimit = 524288;
+    outputLimit = 32768;
   };
 }

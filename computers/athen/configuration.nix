@@ -46,7 +46,6 @@
     byidpath = name: "/dev/disk/by-id/" + name;
     localdrives = map byidpath ["nvme-SAMSUNG_MZVL22T0HBLB-00BH1_S643NX0Y415860" "nvme-SAMSUNG_MZVL22T0HBLB-00BH1_S643NX0Y720697"];
   in {
-
     boot = {
       # loader.systemd-boot.enable = true;
       loader.systemd-boot.enable = nixpkgs.lib.mkForce false;
@@ -167,7 +166,10 @@
       #     recipient = "christian@wudika.de";
       #   };
       # };
-      xolotl.enable = true;
+      xolotl = {
+        enable = true;
+        contextSize = 524288;
+      };
     };
     nix.buildMachines = [
       {
@@ -185,7 +187,6 @@
       hostName = "athen";
       useDHCP = nixpkgs.lib.mkDefault true;
     };
-
 
     hardware = {
       enableRedistributableFirmware = true;
@@ -281,12 +282,20 @@
       };
     };
     security.pam.loginLimits = [
-      { domain = "*"; item = "memlock"; type = "soft"; value = "unlimited"; }
-      { domain = "*"; item = "memlock"; type = "hard"; value = "unlimited"; }
+      {
+        domain = "*";
+        item = "memlock";
+        type = "soft";
+        value = "unlimited";
+      }
+      {
+        domain = "*";
+        item = "memlock";
+        type = "hard";
+        value = "unlimited";
+      }
     ];
-
 
     system.stateVersion = "23.11";
   };
 }
-

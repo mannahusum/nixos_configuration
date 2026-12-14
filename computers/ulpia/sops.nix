@@ -14,6 +14,14 @@
           group = "media";
           mode = "0644";
         };
+        "syncoid/public" = {
+          owner = config.services.syncoid.user;
+          mode = "0444";
+        };
+        "syncoid/private" = {
+          owner = config.services.syncoid.user;
+          mode = "0400";
+        };
         "secureboot/GUID" = {
           owner = "root";
           group = "root";

@@ -345,6 +345,21 @@
               inherit disko home-manager nixos-hardware nixpkgs overlays sops-nix;
             };
           };
+        cyrene = let
+          system = "aarch64-linux";
+        in
+          inputs.nixpkgs.lib.nixosSystem {
+            inherit system;
+            modules = [
+              ./computers/cyrene/configuration.nix
+              {
+                nixpkgs.hostPlatform = system;
+              }
+            ];
+            specialArgs = {
+              inherit disko home-manager nixos-hardware nixpkgs overlays sops-nix;
+            };
+          };
       };
 
       darwinConfigurations."mini" = nix-darwin.lib.darwinSystem {

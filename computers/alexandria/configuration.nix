@@ -15,6 +15,7 @@
     ../../modules/acme.nix
     ../../modules/arm.nix
     ../../modules/backup-client.nix
+    ../../modules/backup-server.nix
     ../../modules/cadrives.nix
     ../../modules/dlna.nix
     ../../modules/postfix.nix
@@ -83,6 +84,16 @@
     caarm = {
       enable = true;
       name = "Alexandria";
+    };
+    cabackupclient = {
+      serverAddress = "ulpia.local";
+      serverHostkey = ../ulpia/extra-files/etc/ssh/ssh_host_ed25519_key.pub;
+      remoteUser = "ulpia-backup";
+      dataSets = ["tank/media" "rpool/home"];
+    };
+    cabackupserver = {
+      username = "alexandria-backup";
+      sshkey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIENuJozoOGUX38alQSsfLhXGUQ/bj+LMBYtz4AU4mPJM syncoid@alexandria";
     };
     cadrives = {
       enable = true;
