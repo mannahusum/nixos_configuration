@@ -11,11 +11,9 @@
 }: {
   imports = [
     disko.nixosModules.disko
-    ../../modules/cadrives.nix
+    ../../modules
     lanzaboote.nixosModules.lanzaboote
     (modulesPath + "/profiles/base.nix")
-    ../../modules/postfix.nix
-    ../../modules/embeddeddev.nix
     nixos-hardware.nixosModules.microsoft-surface-pro-intel
     ../shared-config.nix
     ./sops.nix

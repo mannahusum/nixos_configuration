@@ -17,25 +17,7 @@
     sops-nix.nixosModules.sops
     ./sops.nix
     ../shared-config-combined.nix
-    ../../modules/acme.nix
-    ../../modules/cadrives.nix
-    ../../modules/gigabyte_nuc_thermal_cap.nix
-    ../../modules/gitea.nix
-    ../../modules/keyboard.nix
-    ../../modules/networking.nix
-    ../../modules/nginx.nix
-    ../../modules/pixiecore.nix
-    ../../modules/postfix.nix
-    ../../modules/saned.nix
-    ../../modules/serial-console.nix
-    ../../modules/sshd.nix
-    ../../modules/standard-software.nix
-    ../../modules/uefi.nix
-    ../../modules/usermount.nix
-    ../../modules/users.nix
-    ../../modules/wayland.nix
-    ../../modules/xandikos.nix
-    ../../modules/yubikey.nix
+    ../../modules
   ];
 
   options.hydra = {

@@ -11,11 +11,7 @@
 }: {
   imports = [
     (modulesPath + "/profiles/base.nix")
-    ../../modules/sshd.nix
-    ../../modules/postfix.nix
-    ../../modules/embeddeddev.nix
-    ../../modules/users.nix
-    ../../modules/wayland.nix
+    ../../modules
     ../shared-config.nix
     sops-nix.nixosModules.sops
     disko.nixosModules.disko
@@ -24,33 +20,35 @@
 
   config = {
     nixpkgs = {
-      overlays = overlays ++ [
-        (final: prev: {
-          kernelPatches =
-            prev.kernelPatches
-            // {
-              tools_128bit_types = {
-                name = "tools-128bit-types";
-                patch = ./tools-128bit-types.patch;
+      overlays =
+        overlays
+        ++ [
+          (final: prev: {
+            kernelPatches =
+              prev.kernelPatches
+              // {
+                tools_128bit_types = {
+                  name = "tools-128bit-types";
+                  patch = ./tools-128bit-types.patch;
+                };
               };
-            };
-          aggregateModules = modules:
-            (prev.aggregateModules modules).overrideAttrs (a: {
-              postBuild = ''
-                set +e
-                ${a.postBuild}
-                set -e
-                # RPi vendor kernel + external modules produce no kmodigest .cer;
-                # create an (empty) modules.cer for consumers.
-                moddir="$out/lib/modules/$(ls "$out/lib/modules" | head -n1)"
-                if [[ -d "$moddir" ]]; then
-                  cd "$moddir"
-                  : >> modules.cer
-                fi
-              '';
-            });
-        })
-      ];
+            aggregateModules = modules:
+              (prev.aggregateModules modules).overrideAttrs (a: {
+                postBuild = ''
+                  set +e
+                  ${a.postBuild}
+                  set -e
+                  # RPi vendor kernel + external modules produce no kmodigest .cer;
+                  # create an (empty) modules.cer for consumers.
+                  moddir="$out/lib/modules/$(ls "$out/lib/modules" | head -n1)"
+                  if [[ -d "$moddir" ]]; then
+                    cd "$moddir"
+                    : >> modules.cer
+                  fi
+                '';
+              });
+          })
+        ];
       config = {
         allowUnfreePredicate = pkg:
           builtins.elem (lib.getName pkg) [

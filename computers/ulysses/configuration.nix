@@ -11,16 +11,9 @@
 }: {
   imports = [
     disko.nixosModules.disko
-    ../../modules/cadrives.nix
+    ../../modules
     lanzaboote.nixosModules.lanzaboote
-    ../../modules/keyboard.nix
     (modulesPath + "/profiles/base.nix")
-    ../../modules/postfix.nix
-    ../../modules/sshd.nix
-    ../../modules/usermount.nix
-    ../../modules/users.nix
-    ../../modules/wayland.nix
-    ../../modules/yubikey.nix
     nixos-hardware.nixosModules.microsoft-surface-pro-intel
     ../shared-config.nix
     ./sops.nix

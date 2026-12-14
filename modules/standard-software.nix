@@ -101,9 +101,11 @@ in {
       };
     };
 
+    boot.kernel.sysctl."kernel.yama.ptrace_scope" = lib.mkDefault 0;
+
     environment.systemPackages = with pkgs; [
       psmisc
+      reptyr
     ];
   };
 }
-

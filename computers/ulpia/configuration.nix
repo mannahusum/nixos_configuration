@@ -13,22 +13,9 @@
     disko.nixosModules.disko
     ./fileshare-classic.nix
     lanzaboote.nixosModules.lanzaboote
-    ../../modules/acme.nix
-    ../../modules/arm.nix
-    ../../modules/backup-client.nix
-    ../../modules/backup-server.nix
-    ../../modules/cadrives.nix
-    ../../modules/dlna.nix
-    ../../modules/postfix.nix
-    ../../modules/keyboard.nix
-    ../../modules/nginx.nix
+    ../../modules
     (modulesPath + "/installer/scan/not-detected.nix")
     (modulesPath + "/profiles/base.nix")
-    ../../modules/postfix.nix
-    ../../modules/sshd.nix
-    ../../modules/users.nix
-    ../../modules/wayland.nix
-    ../../modules/yubikey.nix
     ../shared-config.nix
     # ./smb-fileserver.nix
     ./sops.nix

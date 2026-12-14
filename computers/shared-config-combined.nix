@@ -33,13 +33,11 @@
         enable = true;
       };
     };
-    boot.kernel.sysctl."kernel.yama.ptrace_scope" = lib.mkDefault 0;
     environment.systemPackages = with pkgs; [
       file
       git
       git-crypt
       neovim
-      reptyr
       ripgrep
       tpm2-tss
       xterm # for resize command

@@ -11,12 +11,7 @@
   imports = [
     # (modulesPath + "/installer/sd-card/sd-image.nix")
     (modulesPath + "/profiles/base.nix")
-    ../../modules/sshd.nix
-    ../../modules/postfix.nix
-    ../../modules/embeddeddev.nix
-    ../../modules/serial-console.nix
-    ../../modules/users.nix
-    ../../modules/wayland.nix
+    ../../modules
     ../shared-config.nix
     ./sops.nix
     sops-nix.nixosModules.sops

@@ -22,20 +22,7 @@
     nixos-hardware.nixosModules.common-gpu-nvidia-nonprime
     ./sops.nix
     ../shared-config-combined.nix
-    ../../modules/cadrives.nix
-    ../../modules/acme.nix
-    ../../modules/keyboard.nix
-    ../../modules/networking.nix
-    ../../modules/postfix.nix
-    ../../modules/serial-console.nix
-    ../../modules/sshd.nix
-    ../../modules/standard-software.nix
-    ../../modules/uefi.nix
-    ../../modules/usermount.nix
-    ../../modules/users.nix
-    ../../modules/wayland.nix
-    ../../modules/xolotl.nix
-    ../../modules/yubikey.nix
+    ../../modules
   ];
 
   options.hydra = {

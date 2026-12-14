@@ -87,8 +87,10 @@ in {
         lsscsi
         psmisc
       ]
-      ++ lib.optionals cfg.desktop [
+      ++ lib.optionals (cfg.desktop && stdenv.hostPlatform.isLinux) [
         adoptopenjdk-icedtea-web
+      ]
+      ++ lib.optionals cfg.desktop [
         pandoc
         pdftk
         qrcode

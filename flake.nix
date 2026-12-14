@@ -132,7 +132,7 @@
           home-manager.lib.homeManagerConfiguration {
             pkgs = nixpkgs.legacyPackages.${system};
             modules = [
-              ./home-manager/caHomeConfig.nix
+              ./home_manager/caHomeConfig.nix
               {
                 programs = {
                   home-manager.enable = true;
@@ -148,6 +148,10 @@
 
             extraSpecialArgs = {
               inherit system inputs overlays nixpkgs;
+              system_type = system;
+              pinentry = "bemenu";
+              ui = true;
+              desktop = true;
               forwardTo = "/home/to6338/.forwarded-sockets";
               createForwardPath = true;
               withExtraSocket = false;
@@ -267,7 +271,7 @@
               ./computers/hydra/configuration.nix
             ];
             specialArgs = {
-              inherit disko home-manager lanzaboote nixos-anywhere nixpkgs overlays self sops-nix sshHostKeyPubFiles;
+              inherit automatic-ripping-machine disko home-manager lanzaboote nixos-anywhere nixpkgs overlays self sops-nix sshHostKeyPubFiles;
             };
           };
         alexandria = let
@@ -279,7 +283,7 @@
               ./computers/alexandria/configuration.nix
             ];
             specialArgs = {
-              inherit automatic-ripping-machine disko home-manager lanzaboote nixpkgs nixpkgs-makemkv overlays sops-nix;
+              inherit automatic-ripping-machine disko home-manager lanzaboote nixos-anywhere nixpkgs nixpkgs-makemkv overlays sops-nix;
             };
           };
         ulpia = let
@@ -291,7 +295,7 @@
               ./computers/ulpia/configuration.nix
             ];
             specialArgs = {
-              inherit automatic-ripping-machine disko home-manager lanzaboote nixpkgs nixpkgs-makemkv overlays sops-nix;
+              inherit automatic-ripping-machine disko home-manager lanzaboote nixos-anywhere nixpkgs nixpkgs-makemkv overlays sops-nix;
             };
           };
         athen = let
@@ -303,7 +307,7 @@
               ./computers/athen/configuration.nix
             ];
             specialArgs = {
-              inherit disko home-manager lanzaboote nixpkgs nixos-hardware overlays sops-nix;
+              inherit automatic-ripping-machine disko home-manager lanzaboote nixos-anywhere nixpkgs nixos-hardware overlays sops-nix;
             };
           };
         odysseus = let
@@ -315,7 +319,7 @@
               ./computers/odysseus/configuration.nix
             ];
             specialArgs = {
-              inherit automatic-ripping-machine disko home-manager lanzaboote nixpkgs nixos-hardware overlays sops-nix;
+              inherit automatic-ripping-machine disko home-manager lanzaboote nixos-anywhere nixpkgs nixos-hardware overlays sops-nix;
             };
           };
         ulysses = let
@@ -327,7 +331,7 @@
               ./computers/ulysses/configuration.nix
             ];
             specialArgs = {
-              inherit automatic-ripping-machine disko home-manager lanzaboote nixpkgs nixos-hardware overlays sops-nix;
+              inherit automatic-ripping-machine disko home-manager lanzaboote nixos-anywhere nixpkgs nixos-hardware overlays sops-nix;
             };
           };
         axum = let
@@ -342,7 +346,7 @@
               }
             ];
             specialArgs = {
-              inherit disko home-manager nixos-hardware nixpkgs overlays sops-nix;
+              inherit automatic-ripping-machine disko home-manager nixos-anywhere nixos-hardware nixpkgs overlays sops-nix;
             };
           };
         cyrene = let
@@ -357,7 +361,7 @@
               }
             ];
             specialArgs = {
-              inherit disko home-manager nixos-hardware nixpkgs overlays sops-nix;
+              inherit automatic-ripping-machine disko home-manager nixos-anywhere nixos-hardware nixpkgs overlays sops-nix;
             };
           };
       };
