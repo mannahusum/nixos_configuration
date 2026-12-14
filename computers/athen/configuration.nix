@@ -27,7 +27,6 @@
     ../../modules/keyboard.nix
     ../../modules/networking.nix
     ../../modules/postfix.nix
-    ../../modules/saned.nix
     ../../modules/serial-console.nix
     ../../modules/sshd.nix
     ../../modules/standard-software.nix

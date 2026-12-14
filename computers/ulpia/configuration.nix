@@ -25,7 +25,6 @@
     (modulesPath + "/installer/scan/not-detected.nix")
     (modulesPath + "/profiles/base.nix")
     ../../modules/postfix.nix
-    ../../modules/saned.nix
     ../../modules/sshd.nix
     ../../modules/users.nix
     ../../modules/wayland.nix

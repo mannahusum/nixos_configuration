@@ -1,7 +1,6 @@
 {
   config,
   lib,
-  pkgs,
   ...
 }: let
   cfg = config.casaned;
@@ -20,7 +19,7 @@ in {
     };
   };
 
-  config = {
+  config = lib.mkIf cfg.enable {
     hardware.sane = {
       enable = true;
       openFirewall = true;
