@@ -133,6 +133,7 @@
       enable = true;
       consoleDevice = "ttyS1";
     };
+    causers.enable = true;
     cadrives = {
       enable = true;
       boot = null;

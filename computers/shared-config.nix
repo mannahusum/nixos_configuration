@@ -1,7 +1,4 @@
-{
-  modulesPath,
-  ...
-}: {
+{modulesPath, ...}: {
   imports = [
     (modulesPath + "/profiles/base.nix")
     ./shared-config-combined.nix
@@ -37,10 +34,10 @@
     canetworking.enable = true;
     casoftware.enable = true;
     casshd.enable = true;
+    causers.enable = true;
     cauefi.enable = true;
     causermount.enable = true;
     cawayland.enable = true;
     cayubikey.enable = true;
-
   };
 }

@@ -62,7 +62,7 @@
         "net.ipv4.conf.default.rp_filter" = 2;
         "net.ipv6.ip_nonlocal_bind" = true;
       };
-      kernelModules = [ "ip6-gre" "kvm-amd"];
+      kernelModules = ["ip6-gre" "kvm-amd"];
       extraModulePackages = [];
     };
 
@@ -100,6 +100,7 @@
     };
     casaned.enable = true;
     caserialconsole.enable = true;
+    causers.enable = true;
     caxandikos = {
       enable = true;
       domain = "calendar.catbertsen.de";
@@ -172,9 +173,9 @@
           MTUBytes = 1400;
         };
         tunnelConfig = {
-          Local = "2a02:8071:3183:f120:da5e:d3ff:fe04:9d91";     # Your host's native public IP
-          Remote = "2a00:12d8:7003::3";          # noez GRE server IP (e.g., 185.x.x.x)
-           # 1. Match the exact TTL from the noez Debian guide
+          Local = "2a02:8071:3183:f120:da5e:d3ff:fe04:9d91"; # Your host's native public IP
+          Remote = "2a00:12d8:7003::3"; # noez GRE server IP (e.g., 185.x.x.x)
+          # 1. Match the exact TTL from the noez Debian guide
           TTL = 255;
 
           # 2. Force systemd to stop appending IPv6 Extension Headers (DSTOPT)
@@ -216,8 +217,8 @@
 
           # Assign BOTH IPs to the interface
           address = [
-            "172.16.30.2/30"            # e.g., 10.0.0.2/30 (The communication IP)
-            "5.230.122.171/32"        # Your usable public FlexIP
+            "172.16.30.2/30" # e.g., 10.0.0.2/30 (The communication IP)
+            "5.230.122.171/32" # Your usable public FlexIP
           ];
 
           # Policy Rule: If a packet originates from your public FlexIP,

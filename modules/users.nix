@@ -14,6 +14,13 @@ in {
   ];
 
   options.causers = {
+    enable = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      description = ''
+        Whether users and home-manager should be configured on this computer
+      '';
+    };
     users = lib.mkOption {
       type = lib.types.listOf lib.types.str;
       default = ["christian"];
@@ -46,7 +53,7 @@ in {
     };
   };
 
-  config = let
+  config = lib.mkIf cfg.enable (let
     myusers = {
       christian = {
         initialHashedPassword = "$y$j9T$jug3Q9mus229sFQGQbkC6/$w/pJzFFXGRvpjW6/sck2P8DPo.PJvE4rVbobNaf2yWC";
@@ -186,5 +193,5 @@ in {
       {
         users.users.root.openssh.authorizedKeys.keys = pkgs.testing_all_ssh_public_keys;
       }
-    ];
+    ]);
 }
