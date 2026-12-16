@@ -3,6 +3,8 @@
   desktop ? true,
   filebotLicense ? null,
   forwardTo ? null,
+  graphicsSettings ? "",
+  keyboardSettings ? "",
   nixpkgs,
   overlays,
   pinentry,
@@ -18,6 +20,7 @@
     ./cassh.nix
     ./chrome.nix
     ./filebot.nix
+    ./jviewer.nix
     ./neovim.nix
     ./opencode.nix
     ./packages.nix
@@ -45,6 +48,7 @@
       inherit forwardTo createForwardPath pinentry withExtraSocket;
       enable = true;
     };
+    jviewer.enable = true;
     neovim = {
       inherit desktop;
       enable = true;
@@ -56,7 +60,10 @@
     };
     pass.enable = true;
     ssh.enable = true;
-    sway.enable = ui;
+    sway = {
+      inherit keyboardSettings graphicsSettings;
+      enable = ui;
+    };
   };
   programs.opencode.xolotl = {
     enable = true;
