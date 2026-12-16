@@ -32,6 +32,8 @@
     byidpath = name: "/dev/disk/by-id/" + name;
     localdrives = map byidpath ["nvme-SAMSUNG_MZVL22T0HBLB-00BH1_S643NX0Y415860" "nvme-SAMSUNG_MZVL22T0HBLB-00BH1_S643NX0Y720697"];
   in {
+    # nixpkgs.config.cudaSupport = true;
+
     boot = {
       # loader.systemd-boot.enable = true;
       loader.systemd-boot.enable = nixpkgs.lib.mkForce false;
@@ -58,7 +60,6 @@
       };
     };
 
-    cakeyboard.enable = true;
     canetworking.enable = true;
     casoftware.enable = true;
     casshd.enable = true;
@@ -66,6 +67,12 @@
     causermount.enable = true;
     cawayland = {
       enable = true;
+      keyboardSettings = ''
+        export XKB_DEFAULT_LAYOUT="us"
+        export XKB_DEFAULT_MODEL="pc105"
+        unset XKB_DEFAULT_VARIANT
+        unset XKB_DEFAULT_OPTIONS
+      '';
       graphicsSettings = ''
         INTEL_CARD=""
         AST_CARD=""
@@ -74,16 +81,11 @@
           [ -r "$card/device/vendor" ] || continue
           read -r vendor < "$card/device/vendor"
           case "$vendor" in
-            0x8086) INTEL_CARD="/dev/dri/''${card##*/}" ;;
+            # 0x8086) INTEL_CARD="/dev/dri/''${card##*/}" ;;
             0x1a03) AST_CARD="/dev/dri/''${card##*/}" ;;
           esac
         done
         # export WLR_DRM_DEVICES="$INTEL_CARD:$AST_CARD"
-        export XKB_DEFAULT_LAYOUT="us"
-        export XKB_DEFAULT_MODEL="pc105"
-        unset XKB_DEFAULT_VARIANT
-        unset XKB_DEFAULT_OPTIONS
-
         export WLR_DRM_DEVICES="$AST_CARD"
         export WLR_RENDERER=pixman
         export GSK_RENDERER=cairo
@@ -116,6 +118,11 @@
       connection = "smtp.protonmail.ch:587";
       mydomain = "catbertsen.de";
     };
+    caprinters = {
+      enable = true;
+      printers.kyocera.enable = true;
+      defaultPrinter = "kyocera5021cdw";
+    };
     caserialconsole = {
       enable = true;
       consoleDevice = "ttyS1";
@@ -134,9 +141,6 @@
     };
     services = {
       pcscd.enable = true;
-      printing = {
-        enable = true;
-      };
       fwupd = {
         enable = true;
       };
@@ -156,6 +160,7 @@
       xolotl = {
         enable = true;
         contextSize = 524288;
+        vision.enable = true;
       };
     };
     nix.buildMachines = [
@@ -196,32 +201,14 @@
         nvidiaPersistenced = true;
         package = config.boot.kernelPackages.nvidiaPackages.production;
       };
-      printers = {
-        ensurePrinters = [
-          {
-            name = "kyocera5021cdw";
-            location = "Yorckstraße 38, Arbeitszimmer";
-            deviceUri = "dnssd://Kyocera%20ECOSYS%20P5021cdw._ipp._tcp.local/?uuid=4509a320-0061-004d-0036-0025074fb3d9";
-            model = "everywhere";
-          }
-        ];
-        ensureDefaultPrinter = "kyocera5021cdw";
-      };
     };
     environment = {
-      sessionVariables = {
-        GSK_RENDERER = "cairo";
-      };
-
       systemPackages = with pkgs; [
         lm_sensors
         mokutil
         sbsigntool
         vulkan-validation-layers
       ];
-      variables = {
-        WLR_RENDERER = "vulkan";
-      };
       etc = {
         "sysconfig/lm_sensors" = {
           text = ''

@@ -1,6 +1,9 @@
-{ config, lib, pkgs, ... }:
-
-let
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}: let
   cfg = config.services.xolotl;
 
   cuda = pkgs.cudaPackages_13_1;
@@ -17,14 +20,16 @@ let
     paths = cudaPkgs ++ (builtins.concatMap (p: lib.optional (p ? static) p.static) cudaPkgs);
   };
 
-  pythonEnv = pkgs.python312.withPackages (ps: with ps; [
-    jinja2
-    regex
-    numpy
-    pillow
-    aiohttp
-    huggingface-hub
-  ]);
+  pythonEnv = pkgs.python3.withPackages (ps:
+    with ps; [
+      jinja2
+      regex
+      numpy
+      pillow
+      aiohttp
+      huggingface-hub
+      torch
+    ]);
 
   llamaSrc = pkgs.fetchFromGitHub {
     owner = "ggml-org";
@@ -80,7 +85,7 @@ let
       "-DCMAKE_CUDA_HOST_COMPILER=${pkgs.gcc13}/bin/g++"
     ];
 
-    ninjaFlags = [ "ds41_generate" ];
+    ninjaFlags = ["ds41_generate"];
 
     installPhase = ''
       runHook preInstall
@@ -91,24 +96,47 @@ let
     '';
   };
 
-  engineConfig = pkgs.writeText "xolotl-dsv41.json" (builtins.toJSON {
-    exe = "${xolotlPkg}/bin/ds41_generate";
-    cwd = "${xolotlPkg}/share/xolotl";
-    model_name = cfg.modelName;
-    tokenizer = cfg.tokenizerDir;
-    ctx = cfg.contextSize;
-    args = [
-      "-m" cfg.modelPath
-      "--engram" cfg.engramDir
-      "--rank" cfg.rankPath
-      "--arena-gib" (toString cfg.arenaGib)
-      "--kv-q8"
-      "--ctx" (toString cfg.contextSize)
-      "--serve"
-    ];
-  });
-in
-{
+  visionWrapper = pkgs.writeShellScript "ds41-vision" ''
+    exec ${pythonEnv}/bin/python3 ${xolotlPkg}/share/xolotl/tools/v41/vision/ds41_vision.py "$@"
+  '';
+
+  engineConfig = pkgs.writeText "xolotl-dsv41.json" (builtins.toJSON ({
+      exe = "${xolotlPkg}/bin/ds41_generate";
+      cwd = "${xolotlPkg}/share/xolotl";
+      model_name = cfg.modelName;
+      tokenizer = cfg.tokenizerDir;
+      ctx = cfg.contextSize;
+      args =
+        [
+          "-m"
+          cfg.modelPath
+          "--engram"
+          cfg.engramDir
+          "--rank"
+          cfg.rankPath
+          "--arena-gib"
+          (toString cfg.arenaGib)
+          "--kv-q8"
+          "--ctx"
+          (toString cfg.contextSize)
+          "--serve"
+        ]
+        ++ lib.optional cfg.vision.enable "--vision";
+    }
+    // lib.optionalAttrs cfg.vision.enable {
+      vision = {
+        exe = "${visionWrapper}";
+        mmproj = cfg.vision.mmprojPath;
+        model = cfg.modelPath;
+        reference_dir = cfg.vision.referenceDir;
+        gpu = false;
+        per_image = true;
+        standby = true;
+        lend_mib = 3600;
+        max_tokens = 1024;
+      };
+    }));
+in {
   options.services.xolotl = {
     enable = lib.mkEnableOption "Xolotl DeepSeek-V4.1-Flash inference server";
 
@@ -120,13 +148,11 @@ in
     allowedCidr = lib.mkOption {
       type = lib.types.str;
       default = "192.168.0.0/16";
-      description = "LAN subnet allowed to reach the Xolotl HTTP API";
     };
 
     apiKey = lib.mkOption {
       type = lib.types.nullOr lib.types.str;
       default = null;
-      description = "Optional API key; when null, passes --no-api-key for LAN use";
     };
 
     modelName = lib.mkOption {
@@ -168,6 +194,24 @@ in
       type = lib.types.str;
       default = "christian";
     };
+
+    vision = {
+      enable = lib.mkOption {
+        type = lib.types.bool;
+        default = true;
+        description = "Enable multimodal vision encoder (ds41_vision.py) for reading screenshots";
+      };
+
+      mmprojPath = lib.mkOption {
+        type = lib.types.str;
+        default = "/nvme0/models/dsv41-xq/V41-MTP-Vision-1017.gguf";
+      };
+
+      referenceDir = lib.mkOption {
+        type = lib.types.str;
+        default = "/nvme0/models/dsv41-xq/vision-ref/inference";
+      };
+    };
   };
 
   config = lib.mkIf cfg.enable {
@@ -180,8 +224,8 @@ in
 
     systemd.services.xolotl = {
       description = "Xolotl DeepSeek-V4.1-Flash OpenAI/Anthropic API Server";
-      after = [ "network.target" "local-fs.target" ];
-      wantedBy = [ "multi-user.target" ];
+      after = ["network.target" "local-fs.target"];
+      wantedBy = ["multi-user.target"];
 
       environment = {
         PYTHONPATH = "${xolotlPkg}/share/xolotl";
@@ -198,7 +242,10 @@ in
         RestartSec = "10s";
 
         ExecStart = let
-          authArg = if cfg.apiKey != null then "--api-key ${cfg.apiKey}" else "--no-api-key";
+          authArg =
+            if cfg.apiKey != null
+            then "--api-key ${cfg.apiKey}"
+            else "--no-api-key";
         in ''
           ${pythonEnv}/bin/python3 ${xolotlPkg}/share/xolotl/tools/v41/serve/serve_ds41.py \
             --engine xolotl \
@@ -211,4 +258,3 @@ in
     };
   };
 }
-

@@ -49,10 +49,17 @@ in {
             "cuda_nvml_dev"
             "cuda_profiler_api"
             "cuda_sanitizer_api"
-            "libnvjitlink"
+            "cudnn"
+            "libcufile"
             "libcurand"
             "libcusolver"
             "libcusparse"
+            "libcusparse_lt"
+            "libnvjitlink"
+            "libnvfatbin"
+            "libnvshmem"
+            "torch"
+            "triton"
             "cccl"
             "filebot"
             "google-chrome"
@@ -64,7 +71,7 @@ in {
             "nvidia-settings"
             "nvidia-x11"
             "unrar"
-            "CNRCUPSMF660CZK.ppd"
+            "linux-UFRII-drv-v640-m17n"
           ];
       };
     };
@@ -106,6 +113,7 @@ in {
     environment.systemPackages = with pkgs; [
       psmisc
       reptyr
+      rsync
     ];
   };
 }
