@@ -36,14 +36,12 @@
   in {
     boot = {
       lanzaboote = {
-        enable = true;
         settings = {
           secure-boot-enroll = "force";
         };
       };
       supportedFilesystems = ["zfs"];
       loader = {
-        systemd-boot.enable = lib.mkForce false;
         efi = {
           canTouchEfiVariables = true;
           efiSysMountPoint = "/boot";

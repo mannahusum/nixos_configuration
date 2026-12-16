@@ -53,10 +53,7 @@
     '';
   in {
     boot = {
-      loader.systemd-boot.enable = nixpkgs.lib.mkForce false;
-      lanzaboote = {
-        enable = true;
-      };
+      lanzaboote = {};
       supportedFilesystems = ["zfs"];
       loader.efi = {
         canTouchEfiVariables = true;

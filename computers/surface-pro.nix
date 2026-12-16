@@ -21,12 +21,7 @@
   ];
 
   config = {
-    boot = {
-      loader.systemd-boot.enable = nixpkgs.lib.mkForce false;
-      lanzaboote = {
-        enable = true;
-      };
-    };
+    boot = {};
     cadrives = {
       enable = true;
       boot = null;
