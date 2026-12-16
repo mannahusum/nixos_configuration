@@ -83,6 +83,11 @@
       connection = "smtp.protonmail.ch:587";
       mydomain = "catbertsen.de";
     };
+    caprinters = {
+      enable = true;
+      printers.canon.enable = true;
+      defaultPrinter = "Canon_MF660C_Series_UFR_II";
+    };
     cabackupclient = {
       enable = true;
       serverAddress = "alexandria.local";
@@ -99,12 +104,21 @@
       enable = true;
       graphicsSettings = ''
         export WLR_DRM_DEVICES="/dev/dri/$(${pkgs.intel-gpu-tools}/bin/lsgpu | grep 102b:0522 | head -n 1 | cut -d' ' -f1)"
+        export WLR_RENDERER=pixman
+        export GSK_RENDERER=cairo
       '';
     };
     causers = {
       desktop = true;
       ui = true;
     };
+
+    environment.etc."sway/config.d/99-bmc-keyboard.conf".text = ''
+      input "1131:65296:American_Megatrends_Inc._Virtual_Keyboard_and_Mouse" {
+        xkb_layout "us"
+        xkb_variant "basic"
+      }
+    '';
 
     systemd.network = {
       enable = true;
@@ -189,13 +203,6 @@
         enable = true;
         flags = "-k -p -u";
       };
-      printing = {
-        enable = true;
-        drivers = with pkgs; [
-          canon-cups-ufr2
-          mf660cppd
-        ];
-      };
     };
     cadlna = {
       enable = true;
@@ -222,17 +229,6 @@
         extraModules = ["ie31200_edac"];
       };
       nvidia.open = true;
-      printers = {
-        ensurePrinters = [
-          {
-            name = "Canon_MF660C_Series_UFR_II";
-            model = "CNRCUPSMF660CZK.ppd";
-            location = "Ginsterweg 12, Arbeitszimmer";
-            deviceUri = "socket://192.168.178.130";
-          }
-        ];
-        ensureDefaultPrinter = "Canon_MF660C_Series_UFR_II";
-      };
     };
 
     programs.nix-ld = {

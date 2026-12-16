@@ -118,6 +118,11 @@
     };
 
     casshd.enable = true;
+    caprinters = {
+      enable = true;
+      printers.kyocera.enable = true;
+      defaultPrinter = "kyocera5021cdw";
+    };
     causers = {
       users = ["christian"];
       defaultPinentry = "bemenu";

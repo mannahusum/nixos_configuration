@@ -98,13 +98,70 @@
       connection = "smtp.protonmail.ch:587";
       mydomain = "wudika.de";
     };
-
-    cawayland = {
+    caprinters = {
       enable = true;
-      graphicsSettings = ''
-        export WLR_DRM_DEVICES="/dev/dri/$(${pkgs.intel-gpu-tools}/bin/lsgpu | grep 102b:0522 | grep -oE 'card[0-9]+' | head -n 1)"
+      printers.kyocera.enable = true;
+      defaultPrinter = "kyocera5021cdw";
+    };
+
+    programs.sway = {
+      enable = true;
+      extraOptions = ["--unsupported-gpu"];
+      extraSessionCommands = ''
+        MATROX_CARD=""
+
+        for card in /sys/class/drm/card[0-9]*; do
+          [ -r "$card/device/vendor" ] || continue
+          read -r vendor < "$card/device/vendor"
+          case "$vendor" in
+            0x102b) MATROX_CARD="/dev/dri/''${card##*/}" ;;
+          esac
+        done
+        export WLR_DRM_DEVICES="$MATROX_CARD"
+        export WLR_RENDERER="pixman"
+        export GSK_RENDERER="cairo"
       '';
     };
+
+    # The remote iKVM viewer can only handle a plain US keyboard, so keep
+    # alexandria on a single `us` layout everywhere (X11, VT console, greetd
+    # and Christian's Sway).
+    services.xserver.xkb = lib.mkForce {
+      layout = "us";
+      model = "pc105";
+      variant = "";
+      options = "";
+    };
+    cawayland = {
+      enable = true;
+      keyboardSettings = ''
+        export XKB_DEFAULT_LAYOUT="us"
+        export XKB_DEFAULT_MODEL="pc105"
+        unset XKB_DEFAULT_VARIANT
+        unset XKB_DEFAULT_OPTIONS
+      '';
+      graphicsSettings = ''
+        MATROX_CARD=""
+
+        for card in /sys/class/drm/card[0-9]*; do
+          [ -r "$card/device/vendor" ] || continue
+          read -r vendor < "$card/device/vendor"
+          case "$vendor" in
+            0x102b) MATROX_CARD="/dev/dri/''${card##*/}" ;;
+          esac
+        done
+        export WLR_DRM_DEVICES="$MATROX_CARD"
+        export WLR_RENDERER=pixman
+        export GSK_RENDERER=cairo
+      '';
+    };
+
+    environment.etc."sway/config.d/99-bmc-keyboard.conf".text = ''
+      input "1131:65296:American_Megatrends_Inc._Virtual_Keyboard_and_Mouse" {
+        xkb_layout "us"
+        xkb_variant "basic"
+      }
+    '';
 
     causers = {
       desktop = true;
