@@ -10,6 +10,10 @@
     # Harvey is a plain fileshare machine: no printers.
     caprinters.enable = lib.mkForce false;
 
+    # Harvey is unattended: GNOME must not auto-suspend it when no one is
+    # sitting in front of it. Manual suspend still works.
+    cawayland.gnomeAutoSuspend = false;
+
     # The Linux console (tty1 login) uses the plain German standard layout;
     # Christian's Sway keeps Neo via the shared configuration.
     console.keyMap = lib.mkForce "de";

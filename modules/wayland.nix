@@ -94,6 +94,14 @@ in {
         Graphics settings used for wayland sessions, e.g. a dedicate graphics card
       '';
     };
+    gnomeAutoSuspend = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = ''
+        Whether GNOME suspends the machine after it has been idle on AC or
+        battery power. Disable this on unattended machines such as file servers.
+      '';
+    };
   };
 
   config = lib.mkIf cfg.enable (let
@@ -244,6 +252,16 @@ in {
                 settings = {
                   "org/gnome/settings-daemon/plugins/housekeeping" = {
                     "donation-reminder-enabled" = false;
+                  };
+                  "org/gnome/settings-daemon/plugins/power" = {
+                    sleep-inactive-ac-type =
+                      if cfg.gnomeAutoSuspend
+                      then "suspend"
+                      else "nothing";
+                    sleep-inactive-battery-type =
+                      if cfg.gnomeAutoSuspend
+                      then "suspend"
+                      else "nothing";
                   };
                   "org/gnome/shell" = {
                     enabled-extensions = [
