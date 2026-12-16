@@ -35,6 +35,22 @@
       "ata-ST14000NM001G-2KJ103_ZL2E4HML"
       "ata-ST14000NM001G-2KJ103_ZL2EFR06"
     ];
+    # Same display quirks as alexandria: pin the Matrox card and use the
+    # software renderers, both for Christian's Sway and the greetd seat.
+    graphicsSetup = ''
+      MATROX_CARD=""
+
+      for card in /sys/class/drm/card[0-9]*; do
+        [ -r "$card/device/vendor" ] || continue
+        read -r vendor < "$card/device/vendor"
+        case "$vendor" in
+          0x102b) MATROX_CARD="/dev/dri/''${card##*/}" ;;
+        esac
+      done
+      export WLR_DRM_DEVICES="$MATROX_CARD"
+      export WLR_RENDERER=pixman
+      export GSK_RENDERER=cairo
+    '';
   in {
     boot = {
       loader.systemd-boot.enable = nixpkgs.lib.mkForce false;
@@ -105,13 +121,15 @@
     # sway drop-in below).
     console.keyMap = lib.mkForce "us";
 
+    programs.sway = {
+      enable = true;
+      extraOptions = ["--unsupported-gpu"];
+      extraSessionCommands = graphicsSetup;
+    };
+
     cawayland = {
       enable = true;
-      graphicsSettings = ''
-        export WLR_DRM_DEVICES="/dev/dri/$(${pkgs.intel-gpu-tools}/bin/lsgpu | grep 102b:0522 | head -n 1 | cut -d' ' -f1)"
-        export WLR_RENDERER=pixman
-        export GSK_RENDERER=cairo
-      '';
+      graphicsSettings = graphicsSetup;
     };
     causers = {
       desktop = true;
