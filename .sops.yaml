@@ -40,6 +40,7 @@ creation_rules:
         age:
           - *computer_odysseus
           - *computer_ulysses
+          - *computer_harvey
   - path_regex: computers/harvey/secrets.yaml$
     encrypted_regex: *to_encrypt
     key_groups:
