@@ -2,7 +2,6 @@
   imports = [
     (modulesPath + "/profiles/base.nix")
     ./shared-config-combined.nix
-    ../modules/keyboard.nix
     ../modules/networking.nix
     ../modules/sshd.nix
     ../modules/standard-software.nix
@@ -26,7 +25,6 @@
     };
     hardware.graphics.enable = true;
 
-    cakeyboard.enable = true;
     canetworking.enable = true;
     casoftware.enable = true;
     casshd.enable = true;

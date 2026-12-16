@@ -1,5 +1,6 @@
 {lib, ...}: let
-  # keyboardDarwin.nix is redundant with keyboard.nix, which handles Darwin too
+  # keyboardDarwin.nix is only used by the Darwin host, which imports it
+  # explicitly; skip it here to avoid a duplicate definition
   moduleFiles = builtins.filter (
     file:
       builtins.baseNameOf file
