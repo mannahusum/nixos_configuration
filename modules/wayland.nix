@@ -97,10 +97,20 @@ in {
   };
 
   config = lib.mkIf cfg.enable (let
-    mybackground = builtins.fetchurl {
+    mybackgroundSource = builtins.fetchurl {
       url = "https://upload.wikimedia.org/wikipedia/commons/0/00/Husum-NordseeMuseum_Nissenhaus.jpg";
       sha256 = "0b4qqmiz5lbqizhf2kfc2x22im59nvi0672cn3aanybmbm0vm3g7";
     };
+    # regreet's GTK media backend fails to set up a JPEG stream
+    # (`gtk_gst_media_file_source_setup_cb: assertion 'stream != NULL'`) and
+    # then crashes in GDK Wayland's SHM surface; a PNG decodes fine, so convert
+    # the wallpaper at build time.
+    mybackground =
+      pkgs.runCommand "greetd-background.png" {
+        nativeBuildInputs = [pkgs.imagemagick];
+      } ''
+        ${pkgs.imagemagick}/bin/magick convert ${mybackgroundSource} "$out"
+      '';
     myregreetconfig = {
       background = {
         path = "${mybackground}";
@@ -128,6 +138,14 @@ in {
       include /etc/sway/config.d/*
     '';
     myswaycommand = pkgs.writeShellScriptBin "mysway" ''
+      # regreet loads its background through glycin. The glycin loaders and the
+      # bubblewrap sandbox helper are not part of regreet's closure, so without
+      # them glycin fails and regreet falls back to GTK's GStreamer media source,
+      # which leaks one file descriptor per repaint (it reopens the image every
+      # frame) and eventually dies when the FD limit is reached.
+      export GLYCIN_DATA_DIR="${pkgs.glycin-loaders}/share"
+      export XDG_DATA_DIRS="${pkgs.glycin-loaders}/share:''${XDG_DATA_DIRS:-/run/current-system/sw/share}"
+      export PATH="${pkgs.bubblewrap}/bin:$PATH"
       ${cfg.greeterKeyboardSettings}
       ${cfg.graphicsSettings}
       exec ${pkgs.sway.out}/bin/sway --config ${myswayconfig} --unsupported-gpu
