@@ -76,7 +76,15 @@ in {
         export XKB_DEFAULT_OPTIONS=",,"
       '';
       description = ''
-        Keyboard settings used for wayland sessions, e.g. greetd
+        Keyboard settings used for Christian's Sway session
+      '';
+    };
+    greeterKeyboardSettings = lib.mkOption {
+      type = lib.types.str;
+      default = config.cawayland.keyboardSettings;
+      description = ''
+        Keyboard settings used for the greetd login session; defaults to the
+        same as Christian's Sway
       '';
     };
     graphicsSettings = lib.mkOption {
@@ -120,7 +128,7 @@ in {
       include /etc/sway/config.d/*
     '';
     myswaycommand = pkgs.writeShellScriptBin "mysway" ''
-      ${cfg.keyboardSettings}
+      ${cfg.greeterKeyboardSettings}
       ${cfg.graphicsSettings}
       exec ${pkgs.sway.out}/bin/sway --config ${myswayconfig} --unsupported-gpu
     '';

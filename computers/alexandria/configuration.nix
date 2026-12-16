@@ -123,9 +123,9 @@
       '';
     };
 
-    # The remote iKVM viewer can only handle a plain US keyboard, so keep
-    # alexandria on a single `us` layout everywhere (X11, VT console, greetd
-    # and Christian's Sway).
+    # The remote iKVM viewer can only handle a plain US keyboard, so the VT
+    # console and X11 stay US. greetd/Christian's Sway keep Neo, with the BMC
+    # virtual keyboard switched to US via the sway drop-in below.
     services.xserver.xkb = lib.mkForce {
       layout = "us";
       model = "pc105";
@@ -134,12 +134,6 @@
     };
     cawayland = {
       enable = true;
-      keyboardSettings = ''
-        export XKB_DEFAULT_LAYOUT="us"
-        export XKB_DEFAULT_MODEL="pc105"
-        unset XKB_DEFAULT_VARIANT
-        unset XKB_DEFAULT_OPTIONS
-      '';
       graphicsSettings = ''
         MATROX_CARD=""
 

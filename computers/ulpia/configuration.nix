@@ -100,6 +100,11 @@
       username = "ulpia-backup";
       sshkey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIENuJozoOGUX38alQSsfLhXGUQ/bj+LMBYtz4AU4mPJM syncoid@alexandria";
     };
+    # The BMC console is accessed remotely, so keep the VT console on US while
+    # greetd/Christian's Sway stays Neo (the virtual keyboard is US via the
+    # sway drop-in below).
+    console.keyMap = lib.mkForce "us";
+
     cawayland = {
       enable = true;
       graphicsSettings = ''

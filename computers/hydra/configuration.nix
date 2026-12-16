@@ -56,6 +56,15 @@
       };
     };
 
+    # Neo for the local X11/XWayland and VT console.
+    services.xserver.xkb = {
+      layout = "de,de,us";
+      model = "pc105";
+      variant = "neo,,";
+      options = ",,";
+    };
+    console.useXkbConfig = true;
+
     canetworking.enable = true;
     casoftware.enable = true;
     casshd.enable = true;
