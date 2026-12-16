@@ -16,6 +16,7 @@
     (modulesPath + "/profiles/base.nix")
     nixos-hardware.nixosModules.microsoft-surface-pro-intel
     ./shared-config.nix
+    ./networkmanager-wifi.nix
     sops-nix.nixosModules.sops
   ];
 
@@ -67,20 +68,6 @@
       firewall.enable = false;
       networkmanager = {
         enable = true;
-        ensureProfiles = {
-          environmentFiles = [
-            config.sops.secrets."networks/variables".path
-          ];
-          profiles = {
-            Ginsterweg12Lorenzen = {
-              connection = {
-                id = "Ginsterweg12Lorenzen";
-                password = "$Ginsterweg12Lorenzen";
-                type = "wifi";
-              };
-            };
-          };
-        };
       };
     };
 

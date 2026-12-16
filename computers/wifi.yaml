@@ -1,0 +1,65 @@
+79DACHBODEN5:
+    ssid: ENC[AES256_GCM,data:9h6NHDGglLknPnsk,iv:Qvhlone/8aag0U294EjTy2EG5EprBlkZrQQiPhAPWYU=,tag:VJj5TMhBreQgBbJJGBRPqg==,type:str]
+    psk: ENC[AES256_GCM,data:4d/vFoLHSQI1EmA2Y3BIClJ/h0k1QABMirXWmYDMXnTBb56tByU2q7oubXVvmVgNAyxoibxxgkdCgC3hLju0,iv:+cdvoC184xBAy/8LrXdZveIsDaJxm2O/l5Mtb+Wpwg0=,tag:PCO6Awapn3Bljd7KbHQJPw==,type:str]
+    uuid: ENC[AES256_GCM,data:rp3M0IEWeJfp16klz0EuWaYxXlIpRU4zmsJWsd4k1a+TYVBL,iv:zj30df+uWpWrO13VI7bE1T02diiag8brnodMgl4xxtM=,tag:asvUyTnNgjwBnN0PnRhVDA==,type:str]
+AndroidAP2099:
+    ssid: ENC[AES256_GCM,data:cDpSOXXPPpQHUHjfeQ==,iv:J4q/2/XHU+W7fZxn6aH6a7SNhyp945Ubg31sMOq6+Y4=,tag:9+erRn4uCdFU72jwV+wXSA==,type:str]
+    psk: ENC[AES256_GCM,data:jUCpQCsDrC4=,iv:vd5/bOIFqeCLaotFSxPAe2aywTawH8vPyqo8+ouZf0U=,tag:ylk7DDOdM/Nz/le12L6Fjw==,type:str]
+    uuid: ENC[AES256_GCM,data:1d4UC4d2UQqSe6ETPfK3zFtBKXdANDqj035HVpEIjSXuwsI8,iv:9Jr+g5mtdRIvIZCAmBkwXhBS5QBnzY8crSHSTrZ9ZPE=,tag:hsDZrQN2C5wYHv8hLaDz+g==,type:str]
+FRITZ!Box 6591 Cable VI:
+    ssid: ENC[AES256_GCM,data:xETpGvE0zezAWS96u3+Tx6qSog+7+m0=,iv:0CCxps4lt6H0UCEKIL1RVB77CjhRIjsgY7OWsGfnjGw=,tag:aEx4C55+wXtTo9qdEATeFg==,type:str]
+    psk: ENC[AES256_GCM,data:oQrjrzv4pdqUfTb/XonEkFFJKZU=,iv:x6tlBODf3dUpQ3MUJi79MH682UNJoSby6WwPiHiuxpU=,tag:jXGlmR9mg5VocCvjtBkhdA==,type:str]
+    uuid: ENC[AES256_GCM,data:DQs7NjAnXZfSuphm78lQtvJSrmciqTIbqYD+DbOeLGRBuG52,iv:txc7yoYEYDTO/S76WhnzjQWNP9rVdfkE2/dea3eejBE=,tag:Ds/YqCFlxiUBhMoL1WfJ+A==,type:str]
+FRITZ!Box 6860 IT:
+    ssid: ENC[AES256_GCM,data:+aJAb9Dltbo6LNIXGzMLm90=,iv:M/Zp3JwC4Zrf/1Rr0j3soggGJG5T8Mdjh4Cst4QaKJ0=,tag:hRjaE+5uN/Uj5Sc0qfmzvA==,type:str]
+    psk: ENC[AES256_GCM,data:XXltiEHwH1tTtv7y9XXjy3FU60k=,iv:yT6tQMtop0ww1/csmQHs0WYWXF8zL0J4mjJ1PGwBAz4=,tag:DWT4y7NBDgztrfMt13UqbQ==,type:str]
+    uuid: ENC[AES256_GCM,data:WHNiL+7Bvxotmdpw/C1bxfK54jpdLQU+Nfla9pHpxNm544Mg,iv:7kOp2X26jbBMt08st4IfvhI+Nv48xGlmUsIp+rTXFgc=,tag:aefmQHkcqiK/KB57ZkXndA==,type:str]
+Ginsterweg12Lorenzen:
+    ssid: ENC[AES256_GCM,data:47qy/OpvNgp84+P2Q9Ea4Sg9HHU=,iv:CtTY4VC5/bmPA/dlO4gEJ0IsqH3j6iooH7ZZtjUSTxk=,tag:Bk+O6cDaLk0rD5oOGo4GPw==,type:str]
+    psk: ENC[AES256_GCM,data:LP5t7tJjQEtER5UOndCak/fLGeIjhMH9Zznc7P/4,iv:4QZ1rwzHjXSIYBlgR3b0Bju4q+oxwSsOC7H97yZ4Kms=,tag:WuCIGuXypdhQBLUh+cmOmQ==,type:str]
+    uuid: ENC[AES256_GCM,data:scHVFI9WC5fR1/6ayXR+w4xK3iP2r7BT0ytDF5Ae/xp0MQxA,iv:NrK7UzXKuHruTwEQDO+2uEgov+JYlrO+3haLAo03YRo=,tag:EAejAUSXxY3Gm8Bi8x+1pg==,type:str]
+Vodafone-799722:
+    ssid: ENC[AES256_GCM,data:DK7TO/Bi6uSKrLDzk1M5,iv:qa/7PF8oziA/LIUR70ISIKnpfcbNaqi96bHsj9sen84=,tag:+INTac7W9Xt+1fQCKqeUYg==,type:str]
+    psk: ENC[AES256_GCM,data:T4LGDgoW/kgA8NsC5B2zsQ==,iv:AUGVQEZEdDyT/zFl1nWhF2jL63nrrvzEngfc9AjGQ/w=,tag:GFW11GVnf1mRrFJB9WvHHQ==,type:str]
+    uuid: ENC[AES256_GCM,data:dGkWsSR7de81JpzhK4yxMq6PMqAbGFQ9w60BPdBGIJ64A2PY,iv:2ByUQpxT8tVeu99lTW3+zapF5fpCcT/TWODC85fpOQg=,tag:J1zaL6Ga3GWLs4hC9E+0rg==,type:str]
+WLAN-Verbindung 1:
+    ssid: ENC[AES256_GCM,data:cJ9Y1Up/soNaUrh8yQ==,iv:osKdu5/heiqNwRKM0dKoHgUFqN2QrKeYbr2T8h2QzMc=,tag:GifciNkR14tF7XEy/AhBTg==,type:str]
+    psk: ""
+    uuid: ENC[AES256_GCM,data:pPYDzLNZ8KrBdxEFVo2mgH1xdo3hlgnYV/lbaEmY/R9Pcure,iv:RzFEAoySiQ2dIyYdjvZZcO/PSUa0tgkQowbEj8cnruI=,tag:5RgygxVKfvtQK5aqNs0Ugw==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBhMEdEVVVqY2VmeHk1bENp
+            elk4MHU2dFl1QmZxYTh0V0h0TVVqbmdmZVI4CldKaDh4MGN4eFZ2MVBMR0trQ1Ny
+            UG9ONlRLemNXWS83U0lTZURyQ2N2N3MKLS0tIEVEa2w3VlhsVmxmU1VyNkZDa3FK
+            ZDc5Mk90ZUpCWWNnekhEV3R3OGQrWGsKM+eGa+VwFw1HLte1A9dKQ4o3l3Vi8fpA
+            qSAn0sh8gKEfqVBxg+f1EbzlZwvSnqTIdWllFhNI/cIx3Vzp+ofuZA==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1u2zf683vd7z048mqeyxwk7wthyjk8gm5k9f6frnph7pcjxx7upgq9nvyam
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSAxSHFKM0I4RUR3THAyM3Bj
+            RzRFWjRKM3NWT0I2TkovREl3Uy9YaFJhcnpVCmFLNmNMZFZSTjhwZmNwU2Zic1Yr
+            NTZjeXVKOStCSytJeEt6K1BNTzlRUXcKLS0tIDhsU3M0aU5pd1R2cEdwRUZJa3R2
+            bFkyb3VjYlc5WUxSdVViVWxvSEVET1EKhqNQhlRAiCuKEQrI7BUQnVzxFCCDlTOJ
+            52JjTW+zN5uTMWWDY5iiDj2O3y36SXU4C4HXKMW8O+sZoexd+OlpUQ==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1lzpwgj240wsf24xa5lthpzsc6pgqwjp8tz4a75r2ss7du34ucsdscgp85n
+    encrypted_regex: (ssid|psk|uuid)$
+    lastmodified: "2026-12-16T19:52:26Z"
+    mac: ENC[AES256_GCM,data:ZSsWT8e78SFUWUFlt6Mo2YxQONY13+hov8RekxYfwcYAtr8CPj/KtJNvt1bO1jPX+34kI3r972/gdTJeGnfNCdCbJDt+TnEiEImDxe521KYfMxyk5qDoXKiBsQxSaxixHqq8nYbqt2pMX3PxbNUMW4VeBkNaOcTWcO3qaHbD9Qc=,iv:FwlW2PTlIIU5JTUWG5/swTQTT4mmlJvwN8psca6/Lxg=,tag:j1sj9iGOwMVqWockRCKe/g==,type:str]
+    pgp:
+        - created_at: "2026-12-16T19:52:26Z"
+          enc: |-
+            -----BEGIN PGP MESSAGE-----
+
+            hH4DP9yKPpvc4sQSAgMEZ+5n2P8q6vFe1/1S5N4LPZ5q24xzxKtlWHzJYJUwTzg0
+            koAXuR9PExdtrydv2f76ATcv7qgSugxDtv/FjQN4SjC6E6GDtJwpC7xBhAlf6WfL
+            AmJQy9tlP0fgUUe5qEo5R1ocSCF394Gp3+H64TphBMTSXAFZOIDQkwIqvmVb+Bvv
+            kfwp1cJ3uoanS/ujYmzKOOIRfcXuZPrAWoUF9J2/XgC+NcYGeNhLbyvOjOMHDaE4
+            EKCOEWuhJUEyxgIXX1HyvXuEofMIg277U/QkLVkY
+            =NDgf
+            -----END PGP MESSAGE-----
+          fp: F1A1F1A33787F28359E60BFB1DBDE5EC541E1874
+    version: 3.13.3

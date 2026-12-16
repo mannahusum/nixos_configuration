@@ -31,6 +31,14 @@ creation_rules:
           - *admin_christian
         age:
           - *computer_odysseus
+  - path_regex: computers/wifi.yaml$
+    encrypted_regex: '(ssid|psk|uuid)$'
+    key_groups:
+      - pgp:
+          - *admin_christian
+        age:
+          - *computer_odysseus
+          - *computer_ulysses
   - path_regex: computers/ulpia/secrets.yaml$
     encrypted_regex: *to_encrypt
     key_groups:
