@@ -5,16 +5,11 @@
   ...
 }:
 with lib; let
-  cfg = config.services.samba;
-  samba = cfg.package;
-  # nssModulesPath = config.system.nssModules.path;
   adDomain = "windows.catbertsen.de";
   dcName = "archon.windows.catbertsen.de";
+  adDcIp = "192.168.10.252";
   adWorkgroup = "CATA";
   adNetbiosName = "alexandria";
-  # staticIp = "192.168.10.252";
-  # dnsForwarder = "192.168.10.251";
-  dnsForwarder = "192.168.10.1";
   smbShare = path: {
     inherit path;
     "read only" = "no";
@@ -26,15 +21,8 @@ with lib; let
     "fruit:resource" = "xattr";
   };
 in {
-  # Disable resolveconf, we're using Samba internal DNS backend
-  environment.etc = {
-    "resolv.conf" = {
-      text = ''
-        search ${adDomain}
-        nameserver ${dnsForwarder}
-      '';
-    };
-  };
+  # We are a member server only; the AD DC (and its DNS backend) runs in a
+  # container on this host, so systemd-resolved keeps owning /etc/resolv.conf.
 
   environment.systemPackages = with pkgs; [
     adcli
@@ -79,45 +67,9 @@ in {
     };
   };
 
-  # Rebuild Samba with LDAP, MDNS and Domain Controller support
-  nixpkgs.overlays = [
-    (_self: super: {
-      samba =
-        (super.samba.override {
-          enableLDAP = false;
-          enableMDNS = true;
-          enableDomainController = false;
-          enableProfiling = true; # Optional for logging
-          # Set pythonpath manually (bellow with overrideAttrs) as it is not set on 22.11 due to bug
-        })
-        .overrideAttrs (_finalAttrs: _previousAttrs: {
-          pythonPath = with super; [python3Packages.dnspython python3Packages.markdown tdb ldb talloc];
-        });
-    })
-  ];
-
-  # Disable default Samba `smbd` service, we will be using the `samba` server binary
-  systemd.services = {
-    resolvconf.enable = false;
-    samba-smbd.enable = false;
-    samba = {
-      description = "Samba Service Daemon";
-
-      requiredBy = ["samba.target"];
-      partOf = ["samba.target"];
-
-      serviceConfig = {
-        ExecStart = "${samba}/sbin/samba --foreground --no-process-group";
-        ExecReload = "${pkgs.coreutils}/bin/kill -HUP $MAINPID";
-        LimitNOFILE = 16384;
-        PIDFile = "/run/samba/samba.pid";
-        Type = "notify";
-        NotifyAccess = "all"; #may not do anything...
-      };
-      unitConfig.RequiresMountsFor = "/var/lib/samba";
-    };
-  };
-
+  # The stock `samba-smbd` unit is enough for a member fileserver. The
+  # all-in-one `samba` binary only exists in a Domain Controller build, so
+  # do not use it here.
   security.acme = {
     acceptTerms = true;
     useRoot = true;
@@ -126,8 +78,8 @@ in {
       "alexandria.windows.catbertsen.de" = {
         dnsResolver = "205.251.193.108:53";
         dnsProvider = "route53";
-        # credentialsFile = "/run/windows.catbertsen.de.env";
-        credentialsFile = config.sops.templates."route53WindowsCatbertsenCredentials".path;
+        # environmentFile = "/run/windows.catbertsen.de.env";
+        environmentFile = config.sops.templates."route53WindowsCatbertsenCredentials".path;
         webroot = null;
         postRun = ''
           ${pkgs.coreutils.out}/bin/install -o root -g root -m 600 key.pem key4root.pem
@@ -136,7 +88,7 @@ in {
       "alexandria.catbertsen.de" = {
         dnsResolver = "205.251.194.49:53";
         dnsProvider = "route53";
-        credentialsFile = config.sops.templates."route53CatbertsenCredentials".path;
+        environmentFile = config.sops.templates."route53CatbertsenCredentials".path;
         webroot = null;
         postRun = ''
           ${pkgs.coreutils.out}/bin/install -o root -g root -m 600 key.pem key4root.pem
@@ -145,8 +97,8 @@ in {
       "archon.windows.catbertsen.de" = {
         dnsResolver = "205.251.193.108:53";
         dnsProvider = "route53";
-        # credentialsFile = "/run/windows.catbertsen.de.env";
-        credentialsFile = config.sops.templates."route53WindowsCatbertsenCredentials".path;
+        # environmentFile = "/run/windows.catbertsen.de.env";
+        environmentFile = config.sops.templates."route53WindowsCatbertsenCredentials".path;
         webroot = null;
         postRun = ''
           ${pkgs.coreutils.out}/bin/install -o root -g root -m 600 key.pem key4root.pem
@@ -155,21 +107,12 @@ in {
       "archon.catbertsen.de" = {
         dnsResolver = "205.251.194.49:53";
         dnsProvider = "route53";
-        credentialsFile = config.sops.templates."route53CatbertsenCredentials".path;
+        environmentFile = config.sops.templates."route53CatbertsenCredentials".path;
         webroot = null;
         postRun = ''
           ${pkgs.coreutils.out}/bin/install -o root -g root -m 600 key.pem key4root.pem
         '';
       };
-    };
-  };
-
-  system = {
-    nssModules = [config.services.samba.package];
-    nssDatabases = {
-      hosts = ["wins"];
-      passwd = ["winbind"];
-      group = ["winbind"];
     };
   };
 
@@ -181,12 +124,12 @@ in {
       winbindd.enable = false;
       settings = {
         global = {
-          "dns forwarder" = dnsForwarder;
           "netbios name" = adNetbiosName;
           "realm" = "${toUpper adDomain}";
+          # This host is only a member server. The domain controller (and its
+          # DNS backend) runs in a container, so Samba must not become a DC.
           "server role" = "member server";
           "workgroup" = adWorkgroup;
-          "idmap_ldb:use rf2307" = "yes";
           "fruit:aapl" = "yes";
           "tls cafile" = "/etc/ssl/certs/ca-certificates.crt";
           "tls certfile" = "/var/lib/acme/${toLower dcName}/cert.pem";
@@ -201,14 +144,6 @@ in {
           "valid users" = "%S";
           "vfs objects" = "fruit acl_xattr";
           "fruit:resource" = "xattr";
-        };
-        sysvol = {
-          path = "/var/lib/samba/sysvol";
-          "read only" = "No";
-        };
-        netlogon = {
-          path = "/var/lib/samba/sysvol/${adDomain}/scripts";
-          "read only" = "No";
         };
         audio = smbShare "/media/audio";
         wii = smbShare "/media/games/wii";
@@ -265,10 +200,15 @@ in {
         ssh = "${pkgs.avahi}/etc/avahi/services/ssh.service";
       };
 
-      publish = {
-        enable = true;
-        domain = true;
-        addresses = true;
+      settings = {
+        publish = {
+          disable-publishing = false;
+          disable-user-service-publishing = false;
+          publish-workstation = true;
+          publish-hinfo = true;
+          publish-addresses = true;
+        };
+        server.use-ipv6 = true;
       };
     };
   };
@@ -277,5 +217,14 @@ in {
     hostName = adNetbiosName;
     domain = adDomain;
     firewall.extraCommands = ''iptables -t raw -A OUTPUT -p udp -m udp --dport 137 -j CT --helper netbios-ns'';
+  };
+
+  # The AD DC (and its DNS backend) runs in a container on this host. Only
+  # queries for the AD domain are routed to the DC, so ordinary name
+  # resolution keeps using the DHCP-provided DNS servers. `realm join` and
+  # Kerberos SRV lookups therefore resolve through the DC once it is up.
+  systemd.network.networks."40-br0".networkConfig = {
+    DNS = [adDcIp];
+    Domains = ["~${adDomain}"];
   };
 }

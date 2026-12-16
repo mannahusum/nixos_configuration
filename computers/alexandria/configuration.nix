@@ -10,7 +10,8 @@
 }: {
   imports = [
     disko.nixosModules.disko
-    ./fileshare-classic.nix
+    ./archon-container.nix
+    ./smb-fileserver.nix
     lanzaboote.nixosModules.lanzaboote
     ../../modules
     (modulesPath + "/installer/scan/not-detected.nix")

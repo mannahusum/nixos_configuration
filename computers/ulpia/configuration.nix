@@ -11,13 +11,13 @@
 }: {
   imports = [
     disko.nixosModules.disko
-    ./fileshare-classic.nix
+    ./consul-container.nix
     lanzaboote.nixosModules.lanzaboote
     ../../modules
     (modulesPath + "/installer/scan/not-detected.nix")
     (modulesPath + "/profiles/base.nix")
     ../shared-config.nix
-    # ./smb-fileserver.nix
+    ./smb-fileserver.nix
     ./sops.nix
     sops-nix.nixosModules.sops
   ];
