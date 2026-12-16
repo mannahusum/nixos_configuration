@@ -102,6 +102,15 @@ in {
         battery power. Disable this on unattended machines such as file servers.
       '';
     };
+    gnomePowerButtonAction = lib.mkOption {
+      type = lib.types.enum ["suspend" "hibernate" "interactive" "nothing"];
+      default = "suspend";
+      description = ''
+        What GNOME does when the power button is pressed. Set to "nothing" on
+        machines where the power button is used to wake the machine from
+        sleep, so that waking does not immediately suspend it again.
+      '';
+    };
   };
 
   config = lib.mkIf cfg.enable (let
@@ -262,6 +271,7 @@ in {
                       if cfg.gnomeAutoSuspend
                       then "suspend"
                       else "nothing";
+                    power-button-action = cfg.gnomePowerButtonAction;
                   };
                   "org/gnome/shell" = {
                     enabled-extensions = [

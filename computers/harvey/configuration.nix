@@ -12,6 +12,8 @@
 
     # Harvey is a tablet: suspend/resume works (verified with rtcwake), so keep
     # GNOME's idle auto-suspend enabled. The default in `cawayland` is true.
+    # The power button is the wake path: waking it must not re-suspend it.
+    cawayland.gnomePowerButtonAction = "nothing";
 
     # The Linux console (tty1 login) uses the plain German standard layout;
     # Christian's Sway keeps Neo via the shared configuration.
