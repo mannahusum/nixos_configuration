@@ -73,15 +73,11 @@ in {
       };
     };
 
+    # No NTP daemon inside the container: it shares the host's kernel clock,
+    # ntpd in a container cannot adjust it (`ntp_adjtime: Operation not
+    # permitted`), and Samba only needs correct time, which the host's ntpd
+    # provides.
     services = {
-      ntp = {
-        enable = true;
-        servers = [
-          "ptbtime1.ptb.de"
-          "ptbtime2.ptb.de"
-          "ptbtime3.ptb.de"
-        ];
-      };
       kerberos_server = {
         enable = false;
         settings = {
