@@ -148,6 +148,8 @@ in {
               (import ../home_manager/caHomeConfig.nix {
                 inherit config nixpkgs overlays;
                 inherit (cfg) desktop filebotLicense ui;
+                keyboardSettings = config.cawayland.keyboardSettings;
+                graphicsSettings = config.cawayland.graphicsSettings;
                 system_type = pkgs.stdenv.hostPlatform.system;
                 pinentry = cfg.defaultPinentry;
                 forwardTo = "${config.users.users.christian.home}/.forwarded-sockets";

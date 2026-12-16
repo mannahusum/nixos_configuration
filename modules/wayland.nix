@@ -69,7 +69,12 @@ in {
     };
     keyboardSettings = lib.mkOption {
       type = lib.types.str;
-      default = "";
+      default = ''
+        export XKB_DEFAULT_LAYOUT="de,de,us"
+        export XKB_DEFAULT_MODEL="pc105"
+        export XKB_DEFAULT_VARIANT="neo,,"
+        export XKB_DEFAULT_OPTIONS=",,"
+      '';
       description = ''
         Keyboard settings used for wayland sessions, e.g. greetd
       '';
