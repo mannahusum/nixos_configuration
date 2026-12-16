@@ -6,6 +6,7 @@ keys:
   - &computer_cyrene age1zs2lnmkqq085eefvr2llakzw29xkxu6kakvt942jldlfes0clesqx8gqhk
   - &computer_hydra age13sypr3ave32sf4lvzckwlj65mkmerzaxh856v8sy7s240hkldfaqmn2agn
   - &computer_odysseus age1u2zf683vd7z048mqeyxwk7wthyjk8gm5k9f6frnph7pcjxx7upgq9nvyam
+  - &computer_harvey age1czuptae8tkcuuv04dqjdha2hggyfu245cj9pe4qn8tm58qkepvvqcwdx5q
   - &computer_ulpia age1xn4f2mpql7yv2u4dexy9f53pk45vyd7pxj8qlkgsldxqm5mty4lsuluha7
   - &computer_ulysses age1lzpwgj240wsf24xa5lthpzsc6pgqwjp8tz4a75r2ss7du34ucsdscgp85n
   - &to_encrypt '(aws|xandikos|private|secret|password|hashed|token|.*\.key)$'
@@ -39,6 +40,13 @@ creation_rules:
         age:
           - *computer_odysseus
           - *computer_ulysses
+  - path_regex: computers/harvey/secrets.yaml$
+    encrypted_regex: *to_encrypt
+    key_groups:
+      - pgp:
+          - *admin_christian
+        age:
+          - *computer_harvey
   - path_regex: computers/ulpia/secrets.yaml$
     encrypted_regex: *to_encrypt
     key_groups:

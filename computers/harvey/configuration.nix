@@ -1,0 +1,31 @@
+{lib, ...}: {
+  imports = [
+    ../surface-pro.nix
+    ./sops.nix
+  ];
+
+  config = {
+    cadrives.system = ["/dev/disk/by-id/nvme-Skhynix_BC501_NVMe_512GB_SAKAK94QA3205O843W37"];
+
+    # Harvey is a plain fileshare machine: no printers.
+    caprinters.enable = lib.mkForce false;
+
+    # The Linux console (tty1 login) uses the plain German standard layout;
+    # Christian's Sway keeps Neo via the shared configuration.
+    console.keyMap = lib.mkForce "de";
+
+    # The regreet login session uses plain German first and Neo second; the
+    # user session keeps Neo first (the shared default).
+    cawayland.greeterKeyboardSettings = ''
+      export XKB_DEFAULT_LAYOUT="de,de,us"
+      export XKB_DEFAULT_MODEL="pc105"
+      export XKB_DEFAULT_VARIANT=",neo,"
+      export XKB_DEFAULT_OPTIONS=",,"
+    '';
+
+    networking = {
+      hostId = "81f167bf";
+      hostName = "harvey";
+    };
+  };
+}

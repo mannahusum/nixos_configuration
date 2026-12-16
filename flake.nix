@@ -257,110 +257,129 @@
         };
     })
     // {
-      nixosConfigurations = {
-        hydra = let
-          system = "x86_64-linux";
-        in
-          inputs.nixpkgs.lib.nixosSystem {
-            inherit system;
-            modules = [
-              ./computers/hydra/configuration.nix
-            ];
-            specialArgs = {
-              inherit automatic-ripping-machine disko home-manager lanzaboote nixos-anywhere nixpkgs overlays self sops-nix sshHostKeyPubFiles;
+      nixosConfigurations = let
+        lib = inputs.nixpkgs.lib;
+        commonSpecialArgs = {
+          inherit automatic-ripping-machine disko home-manager lanzaboote nixos-anywhere nixpkgs overlays sops-nix;
+        };
+        hostModules = name: host:
+          [
+            ./computers/${name}/configuration.nix
+          ]
+          ++ (host.extraModules or []);
+        bootModules = host: install: let
+          override = {lib, ...}: {
+            config = {
+              boot.lanzaboote.enable = lib.mkOverride 0 true;
+              boot.loader.systemd-boot.enable = lib.mkOverride 0 false;
             };
           };
-        alexandria = let
-          system = "x86_64-linux";
-        in
-          inputs.nixpkgs.lib.nixosSystem {
-            inherit system;
-            modules = [
-              ./computers/alexandria/configuration.nix
-            ];
-            specialArgs = {
-              inherit automatic-ripping-machine disko home-manager lanzaboote nixos-anywhere nixpkgs overlays sops-nix;
+          installOverride = {lib, ...}: {
+            config = {
+              boot.lanzaboote.enable = lib.mkOverride 0 false;
+              boot.loader.systemd-boot.enable = lib.mkOverride 0 true;
             };
           };
-        ulpia = let
-          system = "x86_64-linux";
         in
+          lib.optional host.uefi (
+            if install
+            then installOverride
+            else override
+          );
+        mkHost = name: host:
           inputs.nixpkgs.lib.nixosSystem {
-            inherit system;
-            modules = [
-              ./computers/ulpia/configuration.nix
-            ];
-            specialArgs = {
-              inherit automatic-ripping-machine disko home-manager lanzaboote nixos-anywhere nixpkgs overlays sops-nix;
+            inherit (host) system;
+            modules = hostModules name host ++ bootModules host false;
+            specialArgs = commonSpecialArgs // (host.extraSpecialArgs or {});
+          };
+        mkInstall = name: host:
+          inputs.nixpkgs.lib.nixosSystem {
+            inherit (host) system;
+            modules = hostModules name host ++ bootModules host true;
+            specialArgs = commonSpecialArgs // (host.extraSpecialArgs or {});
+          };
+        hostDefinitions = {
+          hydra = {
+            system = "x86_64-linux";
+            uefi = true;
+            extraSpecialArgs = {
+              inherit self sshHostKeyPubFiles;
             };
           };
-        athen = let
-          system = "x86_64-linux";
-        in
-          inputs.nixpkgs.lib.nixosSystem {
-            inherit system;
-            modules = [
-              ./computers/athen/configuration.nix
-            ];
-            specialArgs = {
-              inherit automatic-ripping-machine disko home-manager lanzaboote nixos-anywhere nixpkgs nixos-hardware overlays sops-nix;
+          alexandria = {
+            system = "x86_64-linux";
+            uefi = true;
+          };
+          ulpia = {
+            system = "x86_64-linux";
+            uefi = true;
+          };
+          athen = {
+            system = "x86_64-linux";
+            uefi = true;
+            extraSpecialArgs = {
+              inherit nixos-hardware;
             };
           };
-        odysseus = let
-          system = "x86_64-linux";
-        in
-          inputs.nixpkgs.lib.nixosSystem {
-            inherit system;
-            modules = [
-              ./computers/odysseus/configuration.nix
-            ];
-            specialArgs = {
-              inherit automatic-ripping-machine disko home-manager lanzaboote nixos-anywhere nixpkgs nixos-hardware overlays sops-nix;
+          odysseus = {
+            system = "x86_64-linux";
+            uefi = true;
+            extraSpecialArgs = {
+              inherit nixos-hardware;
             };
           };
-        ulysses = let
-          system = "x86_64-linux";
-        in
-          inputs.nixpkgs.lib.nixosSystem {
-            inherit system;
-            modules = [
-              ./computers/ulysses/configuration.nix
-            ];
-            specialArgs = {
-              inherit automatic-ripping-machine disko home-manager lanzaboote nixos-anywhere nixpkgs nixos-hardware overlays sops-nix;
+          ulysses = {
+            system = "x86_64-linux";
+            uefi = true;
+            extraSpecialArgs = {
+              inherit nixos-hardware;
             };
           };
-        axum = let
-          system = "aarch64-linux";
-        in
-          inputs.nixpkgs.lib.nixosSystem {
-            inherit system;
-            modules = [
-              ./computers/axum/configuration.nix
+          harvey = {
+            system = "x86_64-linux";
+            uefi = true;
+            extraSpecialArgs = {
+              inherit nixos-hardware;
+            };
+          };
+          axum = {
+            system = "aarch64-linux";
+            uefi = false;
+            extraSpecialArgs = {
+              inherit nixos-hardware;
+            };
+            extraModules = [
               {
-                nixpkgs.hostPlatform = system;
+                nixpkgs.hostPlatform = "aarch64-linux";
               }
             ];
-            specialArgs = {
-              inherit automatic-ripping-machine disko home-manager nixos-anywhere nixos-hardware nixpkgs overlays sops-nix;
-            };
           };
-        cyrene = let
-          system = "aarch64-linux";
-        in
-          inputs.nixpkgs.lib.nixosSystem {
-            inherit system;
-            modules = [
-              ./computers/cyrene/configuration.nix
+          cyrene = {
+            system = "aarch64-linux";
+            uefi = false;
+            extraSpecialArgs = {
+              inherit nixos-hardware;
+            };
+            extraModules = [
               {
-                nixpkgs.hostPlatform = system;
+                nixpkgs.hostPlatform = "aarch64-linux";
               }
             ];
-            specialArgs = {
-              inherit automatic-ripping-machine disko home-manager nixos-anywhere nixos-hardware nixpkgs overlays sops-nix;
-            };
           };
-      };
+        };
+      in
+        lib.listToAttrs (
+          lib.concatMap (name: [
+            {
+              name = name;
+              value = mkHost name hostDefinitions.${name};
+            }
+            {
+              name = "${name}_install";
+              value = mkInstall name hostDefinitions.${name};
+            }
+          ]) (builtins.attrNames hostDefinitions)
+        );
 
       darwinConfigurations."mini" = nix-darwin.lib.darwinSystem {
         modules = [
