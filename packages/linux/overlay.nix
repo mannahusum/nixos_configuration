@@ -2,32 +2,39 @@ final: prev: {
   disktype = final.callPackage ./disktype.nix {};
 
   mf660cppd = let
-    ppd = final.requireFile {
-      name = "CNRCUPSMF660CZK.ppd";
-      url = "https://www.canon.de/support/consumer/products/printers/i-sensys/mf-series/i-sensys-mf655cdw.html";
-      hash = "sha256-4gT9guRdHo37Lmb0vi0Fj2y1Ob2gqDLskhHo9FS+t/U=";
+    driver = final.requireFile {
+      name = "linux-UFRII-drv-v640-m17n-10.tar.gz";
+      url = "https://asia.canon/en/support/0100924010";
+      hash = "sha256-1oiVg1irnV+G+malR3OZxEjrtpQYIM39c2jLthcDN8I=";
     };
   in
     final.stdenv.mkDerivation {
       name = "mfc660cppd";
       pname = "mfc660cppd";
-      src = ppd;
+      src = driver;
       dontUnpack = true;
       doCheck = false;
       installPhase = ''
         mkdir -p "''${out}/share/cups/model/"
-        cp ${ppd} "''${out}/share/cups/model/CNRCUPSMF660CZK.ppd"
+        # The Canon driver tarball ships the PPD inside a nested archive
+        tmp=$(mktemp -d)
+        tar -xzf "$src" -C "$tmp" --wildcards '*/Sources/*.tar.xz'
+        inner=$(find "$tmp" -path '*/Sources/*.tar.xz' | head -n 1)
+        tar -xJf "$inner" -C "$tmp" --wildcards '*/ppd/CNRCUPSMF660CZK.ppd'
+        ppd=$(find "$tmp" -name CNRCUPSMF660CZK.ppd | head -n 1)
+        install -Dm644 "$ppd" "''${out}/share/cups/model/CNRCUPSMF660CZK.ppd"
       '';
       meta = {
-        homepage = "https://www.canon.de/support/consumer/products/printers/i-sensys/mf-series/i-sensys-mf655cdw.html";
+        homepage = "https://asia.canon/en/support/0100924010";
         description = "Printer Driver for my moms printer";
         platforms = final.lib.platforms.all;
       };
     };
-    dpt-rp1-py = let
-      version = "0.1.20";
-      sha256 = "sha256-d3SvKtoEq0+Ojs0jy8xWsiErFpKNVL0g8lfUTjYJww8=";
-    in prev.dpt-rp1-py.overrideAttrs (
+  dpt-rp1-py = let
+    version = "0.1.20";
+    sha256 = "sha256-d3SvKtoEq0+Ojs0jy8xWsiErFpKNVL0g8lfUTjYJww8=";
+  in
+    prev.dpt-rp1-py.overrideAttrs (
       _finalAttrs: _previousAttrs: {
         inherit version;
         src = final.fetchFromGitHub {
@@ -38,5 +45,4 @@ final: prev: {
         };
       }
     );
-
 }
