@@ -7,7 +7,7 @@
 with lib; let
   adDomain = "windows.catbertsen.de";
   # Certificate name for this member server (host acme, not the DC container).
-  dcName = "ulpia.windows.catbertsen.de";
+  hostCertName = "ulpia.windows.catbertsen.de";
   adDcIp = "192.168.178.252";
   adWorkgroup = "CATA";
   adNetbiosName = "ulpia";
@@ -137,9 +137,9 @@ in {
           "workgroup" = adWorkgroup;
           "fruit:aapl" = "yes";
           "tls cafile" = "/etc/ssl/certs/ca-certificates.crt";
-          "tls certfile" = "/var/lib/acme/${toLower dcName}/cert.pem";
+          "tls certfile" = "/var/lib/acme/${toLower hostCertName}/cert.pem";
           "tls enabled" = "yes";
-          "tls keyfile" = "/var/lib/acme/${toLower dcName}/key.pem";
+          "tls keyfile" = "/var/lib/acme/${toLower hostCertName}/key.pem";
           "tls verify peer" = "ca_and_name_if_available";
           "winbind nss info" = "rfc2307";
         };

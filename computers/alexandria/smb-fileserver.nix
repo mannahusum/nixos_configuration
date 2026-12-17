@@ -8,6 +8,8 @@ with lib; let
   adDomain = "windows.catbertsen.de";
   dcName = "archon.windows.catbertsen.de";
   adDcIp = "192.168.10.252";
+  # This member server's own TLS name (hostname -f on alexandria).
+  hostCertName = "alexandria.windows.catbertsen.de";
   adWorkgroup = "CATA";
   adNetbiosName = "alexandria";
   smbShare = path: {
@@ -82,7 +84,7 @@ in {
         environmentFile = config.sops.templates."route53WindowsCatbertsenCredentials".path;
         webroot = null;
         postRun = ''
-          ${pkgs.coreutils.out}/bin/install -o root -g root -m 600 key.pem key4root.pem
+          ${pkgs.coreutils.out}/bin/chmod 600 key.pem
         '';
       };
       "alexandria.catbertsen.de" = {
@@ -132,9 +134,9 @@ in {
           "workgroup" = adWorkgroup;
           "fruit:aapl" = "yes";
           "tls cafile" = "/etc/ssl/certs/ca-certificates.crt";
-          "tls certfile" = "/var/lib/acme/${toLower dcName}/cert.pem";
+          "tls certfile" = "/var/lib/acme/${toLower hostCertName}/cert.pem";
           "tls enabled" = "yes";
-          "tls keyfile" = "/var/lib/acme/${toLower dcName}/key4root.pem";
+          "tls keyfile" = "/var/lib/acme/${toLower hostCertName}/key.pem";
           "tls verify peer" = "ca_and_name_if_available";
           "winbind nss info" = "rfc2307";
         };

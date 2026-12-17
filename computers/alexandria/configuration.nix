@@ -224,9 +224,18 @@
             MulticastRouter = "permanent";
           };
           networkConfig = {
-            DHCP = "ipv4";
+            Address = ["192.168.10.251/24"];
+            DNS = ["192.168.10.252" "192.168.10.1"];
+            Domains = ["~windows.catbertsen.de"];
             IPv6AcceptRA = true;
+            MulticastDNS = "resolve";
           };
+          routes = [
+            {
+              Destination = "0.0.0.0/0";
+              Gateway = "192.168.10.1";
+            }
+          ];
           linkConfig.RequiredForOnline = "routable";
         };
       };
