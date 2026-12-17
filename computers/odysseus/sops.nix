@@ -41,6 +41,8 @@
         };
         "mailserver/user" = {};
         "mailserver/token" = {};
+        "wireguard/private" = {};
+        "wireguard/preshared" = {};
       };
     };
     systemd.tmpfiles.rules = [
