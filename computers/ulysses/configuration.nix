@@ -6,6 +6,14 @@
 
   config = {
     cadrives.system = ["/dev/disk/by-id/nvme-KBG30ZPZ512G_TOSHIBA_494Y1154YMMS"];
+    cabackupclient = {
+      enable = true;
+      serverAddress = "ulpia.local";
+      serverHostkey = ../ulpia/extra-files/etc/ssh/ssh_host_ed25519_key.pub;
+      remoteUser = "ulpia-backup";
+      dataSets = ["rpool/home"];
+      networks = ["192.168.178.0/24"];
+    };
     caprinters.defaultPrinter = "Canon_MF660C_Series_UFR_II";
 
     # The Linux console (tty1 login) uses the plain German standard layout;

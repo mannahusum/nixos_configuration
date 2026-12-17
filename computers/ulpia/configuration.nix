@@ -106,12 +106,26 @@
       serverAddress = "alexandria.local";
       serverHostkey = ../alexandria/extra-files/etc/ssh/ssh_host_ed25519_key.pub;
       remoteUser = "alexandria-backup";
-      dataSets = ["tank/media" "rpool/home"];
+      dataSets = [
+        "tank/media"
+        "rpool/home"
+        # The received ulysses home is forwarded to alexandria.
+        "tank/backup/ulysses/rpool/home"
+      ];
     };
     cabackupserver = {
       enable = true;
       username = "ulpia-backup";
-      sshkey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIENuJozoOGUX38alQSsfLhXGUQ/bj+LMBYtz4AU4mPJM syncoid@alexandria";
+      datasets = [
+        "tank/backup/alexandria/rpool"
+        "tank/backup/alexandria/tank"
+        "tank/backup/alexandria/tank/backup/athen/rpool"
+        "tank/backup/alexandria/tank/backup/odysseus/rpool"
+        # Receiving side for hydra backups forwarded by alexandria.
+        "tank/backup/alexandria/tank/backup/hydra/rpool"
+        # Receiving side for ulysses backups (ulpia-backup@ulpia:tank/backup/ulysses).
+        "tank/backup/ulysses/rpool"
+      ];
     };
     # The BMC console is accessed remotely, so keep the VT console on US while
     # greetd/Christian's Sway stays Neo (the virtual keyboard is US via the

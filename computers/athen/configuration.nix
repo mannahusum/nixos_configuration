@@ -125,6 +125,13 @@
       consoleDevice = "ttyS1";
     };
     causers.enable = true;
+    cabackupclient = {
+      enable = true;
+      serverAddress = "alexandria.local";
+      serverHostkey = ../alexandria/extra-files/etc/ssh/ssh_host_ed25519_key.pub;
+      remoteUser = "alexandria-backup";
+      dataSets = ["rpool/home"];
+    };
     cadrives = {
       enable = true;
       boot = null;

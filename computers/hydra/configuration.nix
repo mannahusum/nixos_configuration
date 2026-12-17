@@ -93,6 +93,13 @@
     };
     casaned.enable = true;
     caserialconsole.enable = true;
+    cabackupclient = {
+      enable = true;
+      serverAddress = "alexandria.local";
+      serverHostkey = ../alexandria/extra-files/etc/ssh/ssh_host_ed25519_key.pub;
+      remoteUser = "alexandria-backup";
+      dataSets = ["rpool/home"];
+    };
     causers.enable = true;
     caxandikos = {
       enable = true;
@@ -187,6 +194,7 @@
           networkConfig = {
             DHCP = "yes";
             IPv6AcceptRA = true; # Force the kernel to accept the ISP's IPv6 gateway
+            MulticastDNS = "resolve"; # Match the shared canetworking mDNS setting
           };
 
           address = [

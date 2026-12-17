@@ -56,5 +56,14 @@ in {
       nameservers = ["1.1.1.1#one.one.one.one" "1.0.0.1#one.one.one.one"];
       useHostResolvConf = lib.mkForce false;
     };
+
+    # systemd-resolved resolves mDNS on a link only when both the global
+    # setting above and the per-link setting are on. networkd's stock DHCP
+    # network files leave the per-link flag off; enable it for the DHCP links
+    # so avahi-advertised .local names resolve. No-op on NetworkManager hosts.
+    systemd.network.networks = {
+      "99-ethernet-default-dhcp".networkConfig.MulticastDNS = "resolve";
+      "99-wireless-client-dhcp".networkConfig.MulticastDNS = "resolve";
+    };
   };
 }

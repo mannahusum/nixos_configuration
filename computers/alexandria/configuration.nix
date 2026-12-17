@@ -75,12 +75,29 @@
       serverAddress = "ulpia.local";
       serverHostkey = ../ulpia/extra-files/etc/ssh/ssh_host_ed25519_key.pub;
       remoteUser = "ulpia-backup";
-      dataSets = ["tank/media" "rpool/home"];
+      dataSets = [
+        "tank/media"
+        "rpool/home"
+        # The received athen home is synced further to ulpia.
+        "tank/backup/athen/rpool/home"
+        # The received odysseus home is synced further to ulpia.
+        "tank/backup/odysseus/rpool/home"
+        # The received hydra home is synced further to ulpia.
+        "tank/backup/hydra/rpool/home"
+      ];
     };
     cabackupserver = {
       enable = true;
       username = "alexandria-backup";
-      sshkey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIENuJozoOGUX38alQSsfLhXGUQ/bj+LMBYtz4AU4mPJM syncoid@alexandria";
+      datasets = [
+        "tank/backup/athen/rpool"
+        "tank/backup/odysseus/rpool"
+        "tank/backup/hydra/rpool"
+        "tank/backup/ulpia/rpool"
+        "tank/backup/ulpia/tank"
+        # Receiving side for ulpia forwarding ulysses backups.
+        "tank/backup/ulpia/tank/backup/ulysses/rpool"
+      ];
     };
     cadrives = {
       enable = true;

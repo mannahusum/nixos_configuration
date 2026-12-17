@@ -27,8 +27,19 @@ in {
     };
     sshkey = lib.mkOption {
       type = lib.types.str;
+      # Shared fleet-wide syncoid key; all backup servers accept the same one.
+      default = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIENuJozoOGUX38alQSsfLhXGUQ/bj+LMBYtz4AU4mPJM syncoid@alexandria";
       description = ''
         SSHKey used by the backup client
+      '';
+    };
+    datasets = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = [];
+      example = ["tank/backup/athen/rpool"];
+      description = ''
+        Parent ZFS datasets created on this server and delegated to the backup
+        user, so incoming syncoid streams can create their target datasets.
       '';
     };
   };
@@ -63,5 +74,11 @@ in {
       echo >>"${keyfile}"
       chmod +r "${keyfile}"
     '';
+    system.activationScripts."zz-${cfg.username}-datasets".text = lib.concatMapStrings (dataset: ''
+      ${pkgs.zfs}/bin/zfs list "${dataset}" >/dev/null 2>&1 \
+        || ${pkgs.zfs}/bin/zfs create -p "${dataset}"
+      ${pkgs.zfs}/bin/zfs allow ${cfg.username} create,mount,receive,rollback,destroy,snapshot,hold "${dataset}"
+    '')
+    cfg.datasets;
   };
 }

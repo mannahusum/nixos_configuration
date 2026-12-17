@@ -5,6 +5,35 @@
   ...
 }: let
   cfg = config.cabackupclient;
+  networkCheck = pkgs.writeShellApplication {
+    name = "syncoid-network-check";
+    runtimeInputs = with pkgs; [
+      iproute2
+      ipcalc
+      gawk
+      coreutils
+    ];
+    text = ''
+      if [ "$#" -eq 0 ]; then
+        exit 0
+      fi
+
+      mapfile -t addresses < <(
+        { ip -o -4 addr show scope global; ip -o -6 addr show scope global; } \
+          | awk '{print $4}' | cut -d/ -f1
+      )
+
+      for address in "''${addresses[@]}"; do
+        for network in "$@"; do
+          if ipcalc --subnet-of="$network" "$address" >/dev/null 2>&1; then
+            exit 0
+          fi
+        done
+      done
+
+      exit 1
+    '';
+  };
 in {
   imports = [
   ];
@@ -49,12 +78,33 @@ in {
         List of zfs paths to backup
       '';
     };
+    networks = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = [];
+      example = ["192.168.10.0/24"];
+      description = ''
+        Only run syncoid when one of the host's global IP addresses is inside
+        one of these networks (CIDR). Empty means run wherever the host is.
+      '';
+    };
   };
 
   config = lib.mkIf cfg.enable {
     environment.systemPackages = with pkgs; [
       rsync
     ];
+    # The syncoid key is shared fleet-wide; every client host repeats these
+    # declarations, so they live here next to the service that uses them.
+    sops.secrets = {
+      "syncoid/public" = {
+        owner = config.services.syncoid.user;
+        mode = "0444";
+      };
+      "syncoid/private" = {
+        owner = config.services.syncoid.user;
+        mode = "0400";
+      };
+    };
     services = {
       openssh.knownHosts."${cfg.serverAddress}".publicKey = builtins.readFile cfg.serverHostkey;
       sanoid = {
@@ -82,22 +132,30 @@ in {
           ) {}
           cfg.dataSets;
       };
-      syncoid = {
-        enable = true;
-        sshKey = config.sops.secrets."syncoid/private".path;
-        commands =
-          lib.lists.foldl (
-            left: right:
-              left
-              // {
-                "${right}" = {
-                  target = "${cfg.remoteUser}@${cfg.serverAddress}:${cfg.remotePath}/${right}";
-                  recursive = true;
-                };
-              }
-          ) {}
-          cfg.dataSets;
-      };
+      syncoid =
+        {
+          enable = true;
+          sshKey = config.sops.secrets."syncoid/private".path;
+          commands =
+            lib.lists.foldl (
+              left: right:
+                left
+                // {
+                  "${right}" = {
+                    target = "${cfg.remoteUser}@${cfg.serverAddress}:${cfg.remotePath}/${right}";
+                    recursive = true;
+                  };
+                }
+            ) {}
+            cfg.dataSets;
+        }
+        // lib.optionalAttrs (cfg.networks != []) {
+          service.serviceConfig.ExecCondition = "${networkCheck}/bin/syncoid-network-check ${lib.escapeShellArgs cfg.networks}";
+          # ip(8) reads addresses over netlink inside the syncoid sandbox.
+          service.serviceConfig.RestrictAddressFamilies = ["AF_NETLINK"];
+          # ExecCondition must run before the unit's RootDirectory is set up.
+          service.serviceConfig.RootDirectoryStartOnly = lib.mkForce false;
+        };
     };
   };
 }
