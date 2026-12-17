@@ -313,6 +313,36 @@ in {
     "z /var/lib/acme/consul.windows.catbertsen.de/key4root.pem 0600 root acme - -"
   ];
 
+  # Samba rotates the AD machine account password automatically. The host
+  # keytab (/etc/krb5.keytab) holds keys derived from that password, so once
+  # it rotates sshd's GSSAPI logins break until the keytab is regenerated.
+  # Refresh it atomically from the AD computer object and reload sshd.
+  systemd.services.samba-keytab-refresh = {
+    description = "Refresh /etc/krb5.keytab after the AD machine password rotated";
+    after = ["network-online.target"];
+    serviceConfig = {
+      Type = "oneshot";
+    };
+    script = ''
+      set -eu
+      KT=/etc/krb5.keytab
+      TMP="$KT.new"
+      rm -f "$TMP"
+      KRB5_KTNAME="FILE:$TMP" ${config.services.samba.package}/bin/net ads keytab create \
+        -U "Administrator%$(cat ${config.sops.secrets."windows/administrator".path})" >/dev/null
+      ${pkgs.coreutils}/bin/chmod 0600 "$TMP"
+      ${pkgs.coreutils}/bin/mv -f "$TMP" "$KT"
+      ${pkgs.systemd}/bin/systemctl restart sshd
+    '';
+  };
+  systemd.timers.samba-keytab-refresh = {
+    wantedBy = ["timers.target"];
+    timerConfig = {
+      OnCalendar = "hourly";
+      Persistent = true;
+    };
+  };
+
   # The AD DC (and its DNS backend) runs in the consul container on this host.
   # Only queries for the AD domain are routed to it, so ordinary name
   # resolution keeps using the DHCP-provided DNS servers. `realm join` and

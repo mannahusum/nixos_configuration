@@ -6,10 +6,13 @@
   imports = [
     ../surface-pro.nix
     ./sops.nix
+    ../../modules/samba-client.nix
   ];
 
   config = {
     cadrives.system = ["/dev/disk/by-id/nvme-KBG30ZPZ512G_TOSHIBA_494Y1154YMMS"];
+    # Samba client configuration (smbclient over Kerberos) for the AD member.
+    casmbclient.enable = true;
     cabackupclient = {
       enable = true;
       serverAddress = "ulpia.local";

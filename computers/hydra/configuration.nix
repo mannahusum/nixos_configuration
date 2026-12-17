@@ -27,6 +27,9 @@
     byidpath = name: "/dev/disk/by-id/" + name;
     localdrives = map byidpath ["nvme-Samsung_SSD_970_EVO_Plus_2TB_S4J4NX0R847857X" "ata-SanDisk_SSD_PLUS_2000GB_213705800853"];
   in {
+    # Samba client configuration (smbclient over Kerberos) for the AD member.
+    casmbclient.enable = true;
+
     boot = {
       lanzaboote = {
         configurationLimit = 10;

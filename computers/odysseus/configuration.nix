@@ -8,10 +8,13 @@
     ../surface-pro.nix
     ./sops.nix
     ./wireguard.nix
+    ../../modules/samba-client.nix
   ];
 
   config = {
     cadrives.system = ["/dev/disk/by-id/nvme-KBG30ZPZ512G_TOSHIBA_988Y10GMYMMS"];
+    # Samba client configuration (smbclient over Kerberos) for the AD member.
+    casmbclient.enable = true;
     environment.systemPackages = with pkgs; [
       adcli
       krb5

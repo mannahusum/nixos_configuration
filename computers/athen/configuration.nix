@@ -32,6 +32,9 @@
     byidpath = name: "/dev/disk/by-id/" + name;
     localdrives = map byidpath ["nvme-SAMSUNG_MZVL22T0HBLB-00BH1_S643NX0Y415860" "nvme-SAMSUNG_MZVL22T0HBLB-00BH1_S643NX0Y720697"];
   in {
+    # Samba client configuration (smbclient over Kerberos) for the AD member.
+    casmbclient.enable = true;
+
     # nixpkgs.config.cudaSupport = true;
 
     boot = {
