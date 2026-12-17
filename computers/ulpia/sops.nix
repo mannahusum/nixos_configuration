@@ -55,6 +55,11 @@
         "aws/hosted_zone/windows.catbertsen.de" = {};
         "mailserver/user" = {};
         "mailserver/token" = {};
+        "windows/administrator" = {
+          owner = "root";
+          group = "root";
+          mode = "0400";
+        };
       };
       templates = {
         "route53CatbertsenCredentials" = {

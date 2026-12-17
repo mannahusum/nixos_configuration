@@ -227,6 +227,9 @@
             Address = ["192.168.10.251/24"];
             DNS = ["192.168.10.252" "192.168.10.1"];
             Domains = ["~windows.catbertsen.de"];
+            # The AD DC's internal DNS is plain UDP/TCP and unsigned.
+            DNSOverTLS = "no";
+            DNSSEC = "no";
             IPv6AcceptRA = true;
             MulticastDNS = "resolve";
           };

@@ -53,10 +53,10 @@ in {
 
   config = mkIf cfg.enable {
     containers."${cfg.name}" = {
-      # TODO: Samba's AD database is not provisioned yet. A fresh DC needs
-      # `samba-tool domain provision` (archon, the first DC) and a domain join
-      # for consul (the second DC in the same domain). Autostart will not bring
-      # a working DC until that is done.
+      # The first DC (archon) is provisioned with `samba-tool domain
+      # provision`. The second DC (consul) joins the existing domain with
+      # `samba-tool domain join windows.catbertsen.de DC`. Autostart will not
+      # bring a working DC until that join has run.
       autoStart = true;
       privateNetwork = true;
       hostBridge = cfg.hostBridge;

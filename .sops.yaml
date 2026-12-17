@@ -9,7 +9,7 @@ keys:
   - &computer_harvey age1czuptae8tkcuuv04dqjdha2hggyfu245cj9pe4qn8tm58qkepvvqcwdx5q
   - &computer_ulpia age1xn4f2mpql7yv2u4dexy9f53pk45vyd7pxj8qlkgsldxqm5mty4lsuluha7
   - &computer_ulysses age1lzpwgj240wsf24xa5lthpzsc6pgqwjp8tz4a75r2ss7du34ucsdscgp85n
-  - &to_encrypt '(aws|xandikos|private|preshared|secret|password|hashed|token|.*\.key)$'
+  - &to_encrypt '(aws|xandikos|private|preshared|secret|password|hashed|token|administrator|.*\.key)$'
 creation_rules:
   - path_regex: computers/alexandria/secrets.yaml$
     encrypted_regex: *to_encrypt

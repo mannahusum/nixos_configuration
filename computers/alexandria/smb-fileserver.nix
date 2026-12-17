@@ -219,7 +219,36 @@ in {
     hostName = adNetbiosName;
     domain = adDomain;
     firewall.extraCommands = ''iptables -t raw -A OUTPUT -p udp -m udp --dport 137 -j CT --helper netbios-ns'';
+    # The host firewall sees packets destined for the container's DC address,
+    # so the AD service ports must be opened here, not just inside the container.
+    firewall.allowedTCPPorts = [
+      53
+      88
+      389
+      636
+      464
+      3268
+      3269
+    ];
+    firewall.allowedUDPPorts = [
+      53
+      88
+      464
+    ];
+    firewall.allowedTCPPortRanges = [
+      {
+        from = 49152;
+        to = 65535;
+      }
+    ];
   };
+
+  # Samba's TLS key permission check is strict (0600); keep it enforced across
+  # boots even when acme rewrites the key without running postRun.
+  systemd.tmpfiles.rules = [
+    "z /var/lib/acme/alexandria.windows.catbertsen.de/key.pem 0600 root acme - -"
+    "z /var/lib/acme/archon.windows.catbertsen.de/key4root.pem 0600 root acme - -"
+  ];
 
   # The AD DC (and its DNS backend) runs in a container on this host. Only
   # queries for the AD domain are routed to the DC, so ordinary name

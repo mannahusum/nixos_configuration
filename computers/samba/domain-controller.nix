@@ -104,7 +104,14 @@ in {
             enableProfiling = true; # Optional for logging
           })
           .overrideAttrs (_finalAttrs: _previousAttrs: {
-            pythonPath = with super; [python3Packages.dnspython python3Packages.markdown tdb ldb talloc];
+            pythonPath = with super; [
+              python3Packages.cryptography
+              python3Packages.dnspython
+              python3Packages.markdown
+              tdb
+              ldb
+              talloc
+            ];
           });
       })
     ];
@@ -141,6 +148,11 @@ in {
         global = {
           "dns forwarder" = cfg.dnsForwarder;
           "netbios name" = cfg.hostName;
+          # The container also has a routable IPv6 address from the bridge, but
+          # the DC only serves IPv4 clients. Samba's KDC otherwise tries to bind
+          # UDP 88 on that IPv6 address and dies with ADDRESS_NOT_ASSOCIATED.
+          "interfaces" = "127.0.0.1 eth0";
+          "bind interfaces only" = "yes";
           "realm" = "${strings.toUpper cfg.domain}";
           "server role" = "active directory domain controller";
           "workgroup" = cfg.workgroup;
@@ -181,7 +193,23 @@ in {
       # domain controller resolves its own AD zone via loopback.
       nameservers = ["127.0.0.1"];
       search = [cfg.domain];
+      # Write /etc/resolv.conf directly below instead of letting resolvconf
+      # emit the systemd-resolved stub (which is disabled in this container).
+      resolvconf.enable = false;
+      # The bridge advertises IPv6 RAs; Samba's KDC races binding them at
+      # startup. The DC only serves IPv4 clients, so disable IPv6 in the
+      # container's own netns (the host and bridge stay untouched).
+      enableIPv6 = false;
     };
+
+    environment.etc."resolv.conf".text = ''
+      nameserver 127.0.0.1
+      search ${cfg.domain}
+      options edns0 trust-ad
+    '';
+
+    # The container is a dedicated DC; it does not need a local packet filter.
+    networking.firewall.enable = false;
 
     # The domain controller owns DNS (and /etc/resolv.conf); keep
     # systemd-resolved out of the way so it does not grab the stub listener.
