@@ -92,6 +92,17 @@ in {
           coreutils-full
         ];
       };
+      reginam = {
+        createHome = true;
+        group = "reginam";
+        description = "Regina Marquart";
+        home = "/home/reginam";
+        isNormalUser = true;
+        uid = 1007;
+        packages = with pkgs; [
+          coreutils-full
+        ];
+      };
     };
   in
     lib.mkMerge [

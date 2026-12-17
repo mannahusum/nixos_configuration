@@ -15,6 +15,18 @@
     # The power button is the wake path: waking it must not re-suspend it.
     cawayland.gnomePowerButtonAction = "nothing";
 
+    # Regina Marquart is a local account on harvey. Christian is our SSH user
+    # and must stay; `causers.users` replaces the default list, so name both.
+    causers.users = ["christian" "reginam"];
+    services.displayManager.autoLogin = {
+      enable = true;
+      user = "reginam";
+    };
+
+    # Home directories are ZFS datasets; surface-pro already provides the
+    # christian/marianne list, so only add reginam (list options concatenate).
+    cadrives.homesFor = ["reginam"];
+
     # The Linux console (tty1 login) uses the plain German standard layout;
     # Christian's Sway keeps Neo via the shared configuration.
     console.keyMap = lib.mkForce "de";
