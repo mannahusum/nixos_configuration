@@ -86,8 +86,6 @@
         export WLR_DRM_DEVICES="$AST_CARD"
         export WLR_RENDERER=pixman
         export GSK_RENDERER=cairo
-        export GTK_MEDIA=none
-        export GTK_A11Y=none
         export XDG_CACHE_HOME="/tmp/greeter-cache"
       '';
     };
@@ -98,13 +96,10 @@
       };
 
       services.greetd.environment = {
-        # 1. Disable GTK4's GStreamer media backend so gtk_gst_media_file never runs
-        GTK_MEDIA = "none";
-
-        # 2. Give greeter a writable cache directory so Mesa/GLib don't fail on /var/empty/.cache
+        # Give greeter a writable cache directory so Mesa/GLib don't fail on /var/empty/.cache
         XDG_CACHE_HOME = "/tmp/greeter-cache";
 
-        # 3. Keep Cairo software rendering for ASPEED iKVM
+        # Keep Cairo software rendering for ASPEED iKVM
         GSK_RENDERER = "cairo";
       };
     };
