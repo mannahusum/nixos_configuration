@@ -158,8 +158,68 @@
       firewall.enable = lib.mkForce false;
       hostId = "b800626c";
       hostName = "hydra";
+      domain = "windows.catbertsen.de";
       useDHCP = nixpkgs.lib.mkDefault true;
     };
+
+    security.krb5 = {
+      enable = true;
+      package = pkgs.krb5;
+      settings = {
+        libdefaults = {
+          default_realm = "WINDOWS.CATBERTSEN.DE";
+          dns_lookup_realm = "false";
+          dns_lookup_kdc = "true";
+        };
+        realms."WINDOWS.CATBERTSEN.DE" = {
+          # Hydra is on the archon network; archon is primary, consul backup.
+          kdc = ["192.168.10.252" "192.168.178.252"];
+          admin_server = "192.168.10.252";
+        };
+      };
+    };
+    services.sssd = {
+      enable = true;
+      # Kerberos tickets live in SSSD's KCM, not a local FILE ccache.
+      kcm = true;
+      settings = {
+        sssd = {
+          services = "nss, pam";
+          domains = "windows.catbertsen.de";
+        };
+        "domain/windows.catbertsen.de" = {
+          id_provider = "ad";
+          auth_provider = "ad";
+          access_provider = "ad";
+          ad_domain = "windows.catbertsen.de";
+          ad_server = "archon.windows.catbertsen.de";
+          ad_backup_server = "consul.windows.catbertsen.de";
+          krb5_realm = "WINDOWS.CATBERTSEN.DE";
+          cache_only = "false";
+          # Honor RFC2307 POSIX attributes stored in AD.
+          ldap_id_mapping = "false";
+          use_fully_qualified_names = "false";
+          fallback_homedir = "/home/%u@%d";
+          default_shell = "/run/current-system/sw/bin/bash";
+        };
+      };
+    };
+    # Resolve unqualified names through SSSD first so a plain `christian`
+    # login becomes the AD identity even though a local passwd entry exists.
+    system.nssDatabases = {
+      passwd = lib.mkOrder 500 ["sss"];
+      group = lib.mkOrder 500 ["sss"];
+    };
+    # No password auth over SSH: use an existing Kerberos ticket (SSO). The
+    # stock OpenSSH is built without GSSAPI, so use the Kerberos build.
+    programs.ssh.package = pkgs.opensshWithKerberos;
+    services.openssh.settings = {
+      PasswordAuthentication = lib.mkForce false;
+      KbdInteractiveAuthentication = lib.mkForce false;
+      GSSAPIAuthentication = true;
+      GSSAPICleanupCredentials = true;
+    };
+    security.pam.services.sshd.makeHomeDir = true;
 
     systemd.network = {
       # 2. Define the GRE Tunnel Device
@@ -258,6 +318,9 @@
     };
     environment = {
       systemPackages = with pkgs; [
+        adcli
+        krb5
+        realmd
         lm_sensors
         mokutil
         sbsigntool

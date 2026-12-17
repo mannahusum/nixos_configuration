@@ -1,4 +1,9 @@
-{...}: {
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}: {
   imports = [
     ../surface-pro.nix
     ./sops.nix
@@ -7,6 +12,74 @@
 
   config = {
     cadrives.system = ["/dev/disk/by-id/nvme-KBG30ZPZ512G_TOSHIBA_988Y10GMYMMS"];
+    environment.systemPackages = with pkgs; [
+      adcli
+      krb5
+      realmd
+    ];
+    security.krb5 = {
+      enable = true;
+      package = pkgs.krb5;
+      settings = {
+        libdefaults = {
+          default_realm = "WINDOWS.CATBERTSEN.DE";
+          dns_lookup_realm = "false";
+          dns_lookup_kdc = "true";
+        };
+        realms."WINDOWS.CATBERTSEN.DE" = {
+          # Odysseus' WiFi DNS does not route the AD zone; use both DCs directly.
+          kdc = ["192.168.10.252" "192.168.178.252"];
+          admin_server = "192.168.10.252";
+        };
+      };
+    };
+    services.sssd = {
+      enable = true;
+      # Kerberos tickets live in SSSD's KCM, not a local FILE ccache.
+      kcm = true;
+      settings = {
+        sssd = {
+          services = "nss, pam";
+          domains = "windows.catbertsen.de";
+        };
+        "domain/windows.catbertsen.de" = {
+          id_provider = "ad";
+          auth_provider = "ad";
+          access_provider = "ad";
+          ad_domain = "windows.catbertsen.de";
+          # GSSAPI/GSS-SPNEGO needs the DC's hostname (not a bare IP), so
+          # resolve archon statically despite the WiFi DNS gap.
+          ad_server = "archon.windows.catbertsen.de";
+          # Fail over to the second DC; DNS SRV round-robin is not reliable.
+          ad_backup_server = "consul.windows.catbertsen.de";
+          krb5_realm = "WINDOWS.CATBERTSEN.DE";
+          cache_only = "false";
+          # Honor RFC2307 POSIX attributes stored in AD (uidNumber/gidNumber),
+          # so domain users can mirror local numeric IDs.
+          ldap_id_mapping = "false";
+          use_fully_qualified_names = "false";
+          fallback_homedir = "/home/%u@%d";
+          default_shell = "/run/current-system/sw/bin/bash";
+        };
+      };
+    };
+    # No password auth over SSH: use an existing Kerberos ticket (SSO). The
+    # stock OpenSSH is built without GSSAPI, so use the Kerberos build.
+    programs.ssh.package = pkgs.opensshWithKerberos;
+    services.openssh.settings = {
+      PasswordAuthentication = lib.mkForce false;
+      KbdInteractiveAuthentication = lib.mkForce false;
+      GSSAPIAuthentication = true;
+      GSSAPICleanupCredentials = true;
+    };
+    security.pam.services.sshd.makeHomeDir = true;
+    # Resolve unqualified names through SSSD first so a plain `christian`
+    # login becomes the AD identity even though a local passwd entry exists.
+    # `files` remains the fallback for all local system accounts.
+    system.nssDatabases = {
+      passwd = lib.mkOrder 500 ["sss"];
+      group = lib.mkOrder 500 ["sss"];
+    };
     cabackupclient = {
       enable = true;
       serverAddress = "alexandria.local";
@@ -19,6 +92,10 @@
     networking = {
       hostId = "31c099d4";
       hostName = "odysseus";
+      domain = "windows.catbertsen.de";
+      # Odysseus' WiFi DNS does not route the AD zone; pin the DC so SSSD
+      # can canonicalize it for GSSAPI.
+      extraHosts = "192.168.10.252 archon.windows.catbertsen.de archon 192.168.178.252 consul.windows.catbertsen.de consul";
     };
   };
 }

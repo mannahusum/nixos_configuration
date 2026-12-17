@@ -55,6 +55,12 @@ in {
       tempAddresses = "disabled";
       nameservers = ["1.1.1.1#one.one.one.one" "1.0.0.1#one.one.one.one"];
       useHostResolvConf = lib.mkForce false;
+      # Both AD DCs are static: DNS SRV round-robin cannot be relied on when
+      # the 192.168.178.0/24 ↔ 192.168.10.0/24 VPN route is absent.
+      extraHosts = lib.mkBefore ''
+        192.168.10.252 archon.windows.catbertsen.de archon
+        192.168.178.252 consul.windows.catbertsen.de consul
+      '';
     };
 
     # systemd-resolved resolves mDNS on a link only when both the global

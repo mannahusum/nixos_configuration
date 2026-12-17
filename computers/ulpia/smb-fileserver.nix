@@ -29,7 +29,6 @@ in {
   environment.systemPackages = with pkgs; [
     adcli
     oddjob
-    samba4Full
     sssd
     krb5
     realmd
@@ -49,8 +48,9 @@ in {
       };
       realms."${lib.strings.toUpper adDomain}" = {
         default_domain = "${lib.strings.toLower adDomain}";
-        # kdc = dcName;
-        # admin_server = dcName;
+        # Round-robin over both DCs without relying on DNS SRV or the VPN route.
+        kdc = [adDcIp "192.168.10.252"];
+        admin_server = adDcIp;
       };
       "domain_realm" = {
         "${adNetbiosName}" = lib.strings.toUpper adDomain;
@@ -67,7 +67,43 @@ in {
         "ptbtime3.ptb.de"
       ];
     };
+    sssd = {
+      enable = true;
+      settings = {
+        sssd = {
+          services = "nss, pam";
+          domains = adDomain;
+        };
+        "domain/${adDomain}" = {
+          id_provider = "ad";
+          auth_provider = "ad";
+          access_provider = "ad";
+          ad_domain = adDomain;
+          # Ulpia hosts its own consul DC; fall back to the archon DC.
+          ad_server = "consul.windows.catbertsen.de";
+          ad_backup_server = "archon.windows.catbertsen.de";
+          krb5_realm = strings.toUpper adDomain;
+          cache_only = "false";
+          # Honor RFC2307 POSIX attributes stored in AD.
+          ldap_id_mapping = "false";
+          use_fully_qualified_names = "false";
+          fallback_homedir = "/home/%u@%d";
+          default_shell = "/run/current-system/sw/bin/bash";
+        };
+      };
+    };
   };
+
+  # SSH accepts an existing Kerberos ticket (GSSAPI) or an SSH key; password
+  # auth is off again. Console logins still use PAM/SSSD and get a TGT. The
+  # stock OpenSSH is built without GSSAPI support, so use the Kerberos build.
+  programs.ssh.package = pkgs.opensshWithKerberos;
+  services.openssh.settings = {
+    PasswordAuthentication = lib.mkForce false;
+    GSSAPIAuthentication = true;
+    GSSAPICleanupCredentials = true;
+  };
+  security.pam.services.sshd.makeHomeDir = true;
 
   # The stock `samba-smbd` unit is enough for a member fileserver. The
   # all-in-one `samba` binary only exists in a Domain Controller build, so
@@ -123,10 +159,17 @@ in {
 
   services = {
     samba = {
+      # Member-server Samba needs ADS support for `net ads join`; the stock
+      # package builds with `--without-ads`, so enable LDAP/ADS here.
+      package = pkgs.samba4.override {
+        enableLDAP = true;
+      };
       openFirewall = true;
       enable = true;
       nmbd.enable = false;
-      winbindd.enable = false;
+      # Samba uses winbindd for the AD id mapping (`idmap ... backend = sss`)
+      # and for share authentication against the domain.
+      winbindd.enable = true;
       settings = {
         global = {
           "netbios name" = adNetbiosName;
@@ -135,6 +178,12 @@ in {
           # container, so Samba must not become a DC.
           "server role" = "member server";
           "workgroup" = adWorkgroup;
+          "security" = "ads";
+          "kerberos method" = "secrets and keytab";
+          # AD users are resolved by SSSD; Samba's sss backend reuses that
+          # mapping instead of running a second winbind NSS stack.
+          "idmap config * : backend" = "tdb";
+          "idmap config ${adWorkgroup} : backend" = "sss";
           "fruit:aapl" = "yes";
           "tls cafile" = "/etc/ssl/certs/ca-certificates.crt";
           "tls certfile" = "/var/lib/acme/${toLower hostCertName}/cert.pem";
@@ -222,6 +271,9 @@ in {
     hostName = adNetbiosName;
     domain = adDomain;
     firewall.extraCommands = ''iptables -t raw -A OUTPUT -p udp -m udp --dport 137 -j CT --helper netbios-ns'';
+    # Ulpia's own consul DC is local; pin it so SSSD can canonicalize it for
+    # GSSAPI before the AD DNS zone is available.
+    extraHosts = "192.168.178.252 consul.windows.catbertsen.de consul 192.168.10.252 archon.windows.catbertsen.de archon";
     # The host firewall sees packets destined for the consul DC's container
     # address, so open the AD service ports here as well.
     firewall.allowedTCPPorts = [
@@ -244,6 +296,14 @@ in {
         to = 65535;
       }
     ];
+  };
+
+  # Resolve unqualified names through SSSD first so a plain `christian`
+  # login becomes the AD identity even though a local passwd entry exists.
+  # `files` remains the fallback for all local system accounts.
+  system.nssDatabases = {
+    passwd = lib.mkOrder 500 ["sss"];
+    group = lib.mkOrder 500 ["sss"];
   };
 
   # Samba's TLS key permission check is strict (0600); keep it enforced across

@@ -156,7 +156,8 @@ in {
           "realm" = "${strings.toUpper cfg.domain}";
           "server role" = "active directory domain controller";
           "workgroup" = cfg.workgroup;
-          "idmap_ldb:use rf2307" = "yes";
+          # Map AD users to their RFC2307 POSIX uid/gid instead of SID-based IDs.
+          "idmap_ldb:use rfc2307" = "yes";
           "fruit:aapl" = "yes";
           "tls cafile" = "/etc/ssl/certs/ca-certificates.crt";
           "tls certfile" = "${cfg.tlsCertDir}/cert.pem";

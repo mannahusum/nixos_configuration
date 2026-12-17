@@ -29,7 +29,6 @@ in {
   environment.systemPackages = with pkgs; [
     adcli
     oddjob
-    samba4Full
     sssd
     krb5
     realmd
@@ -49,8 +48,9 @@ in {
       };
       realms."${lib.strings.toUpper adDomain}" = {
         default_domain = "${lib.strings.toLower adDomain}";
-        # kdc = dcName;
-        # admin_server = dcName;
+        # Round-robin over both DCs without relying on DNS SRV or the VPN route.
+        kdc = ["archon.windows.catbertsen.de" "consul.windows.catbertsen.de"];
+        admin_server = "archon.windows.catbertsen.de";
       };
       "domain_realm" = {
         "${adNetbiosName}" = lib.strings.toUpper adDomain;
@@ -67,7 +67,44 @@ in {
         "ptbtime3.ptb.de"
       ];
     };
+    sssd = {
+      enable = true;
+      settings = {
+        sssd = {
+          services = "nss, pam";
+          domains = adDomain;
+        };
+        "domain/${adDomain}" = {
+          id_provider = "ad";
+          auth_provider = "ad";
+          access_provider = "ad";
+          ad_domain = adDomain;
+          ad_server = dcName;
+          # Fail over to the second DC; DNS SRV round-robin is not reliable.
+          ad_backup_server = "consul.windows.catbertsen.de";
+          krb5_realm = strings.toUpper adDomain;
+          cache_only = "false";
+          # Honor RFC2307 POSIX attributes stored in AD (uidNumber/gidNumber),
+          # so domain users can mirror local numeric IDs.
+          ldap_id_mapping = "false";
+          use_fully_qualified_names = "false";
+          fallback_homedir = "/home/%u@%d";
+          default_shell = "/run/current-system/sw/bin/bash";
+        };
+      };
+    };
   };
+
+  # SSH accepts an existing Kerberos ticket (GSSAPI) or an SSH key; password
+  # auth is off again. Console logins still use PAM/SSSD and get a TGT. The
+  # stock OpenSSH is built without GSSAPI support, so use the Kerberos build.
+  programs.ssh.package = pkgs.opensshWithKerberos;
+  services.openssh.settings = {
+    PasswordAuthentication = lib.mkForce false;
+    GSSAPIAuthentication = true;
+    GSSAPICleanupCredentials = true;
+  };
+  security.pam.services.sshd.makeHomeDir = true;
 
   # The stock `samba-smbd` unit is enough for a member fileserver. The
   # all-in-one `samba` binary only exists in a Domain Controller build, so
@@ -120,10 +157,17 @@ in {
 
   services = {
     samba = {
+      # Member-server Samba needs ADS support for `net ads join`; the stock
+      # package builds with `--without-ads`, so enable LDAP/ADS here.
+      package = pkgs.samba4.override {
+        enableLDAP = true;
+      };
       openFirewall = true;
       enable = true;
       nmbd.enable = false;
-      winbindd.enable = false;
+      # Samba uses winbindd for the AD id mapping (`idmap ... backend = sss`)
+      # and for share authentication against the domain.
+      winbindd.enable = true;
       settings = {
         global = {
           "netbios name" = adNetbiosName;
@@ -132,6 +176,12 @@ in {
           # DNS backend) runs in a container, so Samba must not become a DC.
           "server role" = "member server";
           "workgroup" = adWorkgroup;
+          "security" = "ads";
+          "kerberos method" = "secrets and keytab";
+          # AD users are resolved by SSSD; Samba's sss backend reuses that
+          # mapping instead of running a second winbind NSS stack.
+          "idmap config * : backend" = "tdb";
+          "idmap config ${adWorkgroup} : backend" = "sss";
           "fruit:aapl" = "yes";
           "tls cafile" = "/etc/ssl/certs/ca-certificates.crt";
           "tls certfile" = "/var/lib/acme/${toLower hostCertName}/cert.pem";
@@ -166,6 +216,21 @@ in {
         };
         "tm_share" = {
           "path" = "/media/tm_share";
+          "valid users" = "christian";
+          "public" = "no";
+          "writeable" = "yes";
+          "force user" = "christian";
+          "fruit:aapl" = "yes";
+          "fruit:time machine" = "yes";
+          "fruit:resource" = "xattr";
+          "vfs objects" = "catia fruit streams_xattr acl_xattr";
+          "acl_xattr:default acl style" = "posix";
+          "smb3 unix extensions" = "yes";
+        };
+        # Dedicated Time Machine target for the Mac mini, backed by its own
+        # ZFS dataset (tank/backup/mini → /media/backup_mini).
+        "mini_backup" = {
+          "path" = "/media/backup_mini";
           "valid users" = "christian";
           "public" = "no";
           "writeable" = "yes";
@@ -215,6 +280,29 @@ in {
     };
   };
 
+  # Time Machine target for the Mac mini: its own ZFS dataset backs the Samba
+  # share at /media/backup_mini. Idempotent across boots.
+  systemd.services.zfs-backup-mini = {
+    description = "Create the mini Time Machine ZFS dataset";
+    wantedBy = ["multi-user.target"];
+    before = ["samba-smbd.service"];
+    after = ["zfs-mount.service"];
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+    };
+    script = ''
+      set -e
+      ${pkgs.zfs}/bin/zfs list tank/backup/mini >/dev/null 2>&1 \
+        || ${pkgs.zfs}/bin/zfs create -p tank/backup/mini
+      ${pkgs.zfs}/bin/zfs set mountpoint=/media/backup_mini tank/backup/mini
+      if ! ${pkgs.util-linux}/bin/mountpoint -q /media/backup_mini; then
+        ${pkgs.zfs}/bin/zfs mount tank/backup/mini
+      fi
+      ${pkgs.coreutils}/bin/install -d -o christian -g christian -m 0770 /media/backup_mini
+    '';
+  };
+
   networking = {
     hostName = adNetbiosName;
     domain = adDomain;
@@ -241,6 +329,14 @@ in {
         to = 65535;
       }
     ];
+  };
+
+  # Resolve unqualified names through SSSD first so a plain `christian`
+  # login becomes the AD identity even though a local passwd entry exists.
+  # `files` remains the fallback for all local system accounts.
+  system.nssDatabases = {
+    passwd = lib.mkOrder 500 ["sss"];
+    group = lib.mkOrder 500 ["sss"];
   };
 
   # Samba's TLS key permission check is strict (0600); keep it enforced across

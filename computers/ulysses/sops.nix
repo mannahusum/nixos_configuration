@@ -41,6 +41,11 @@
         };
         "mailserver/user" = {};
         "mailserver/token" = {};
+        "windows/administrator" = {
+          owner = "root";
+          group = "root";
+          mode = "0400";
+        };
       };
     };
     systemd.tmpfiles.rules = [
