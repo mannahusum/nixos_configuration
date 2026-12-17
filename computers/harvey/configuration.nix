@@ -2,6 +2,7 @@
   imports = [
     ../surface-pro.nix
     ./sops.nix
+    ./wireguard.nix
   ];
 
   config = {
