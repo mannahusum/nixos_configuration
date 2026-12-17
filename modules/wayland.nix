@@ -218,12 +218,23 @@ in {
           defaultPinentry = "gnome3";
           ui = true;
         };
-        environment.systemPackages = with pkgs; [
+        environment.systemPackages = with pkgs; let
+          arcmenu70 = pkgs.gnomeExtensions.arcmenu.overrideAttrs (oldAttrs: rec {
+            version = "70.0";
+            src = pkgs.fetchFromGitLab {
+              owner = "arcmenu";
+              repo = "ArcMenu";
+              rev = "v${version}";
+              hash = "sha256-ir+N1SaR8g+b4CUW0VcTE3PLd7aUGz2coCDqgtZVT/A=";
+            };
+          });
+        in [
           adwaita-icon-theme
           cascadia-code
           gjs
           gnomeExtensions.appindicator
-          gnomeExtensions.arcmenu
+          arcmenu70
+          scantpaper
           gnomeExtensions.dash-to-panel
           gnomeExtensions.desktop-icons-ng-ding
           # gnomeExtensions.topiconsfix
@@ -231,6 +242,7 @@ in {
           gnome-menus
           gnome-settings-daemon
           gnome-tweaks
+          libreoffice
           pavucontrol
           windows-theme-gtk
           windows-theme-icons
@@ -279,15 +291,16 @@ in {
                       "dash-to-panel@jderose9.github.com"
                       "arcmenu@arcmenu.com"
                       "ding@rastersoft.com"
-                      "topiconsfix@aleskva@devnullmail.com"
+                      # "topiconsfix@aleskva@devnullmail.com"
                       "user-theme@gnome-shell-extensions.gcampax.github.com"
                     ];
                     favorite-apps = [
                       "org.gnome.Nautilus.desktop"
                       "google-chrome.desktop"
+                      "firefox.desktop"
                       "thunderbird.desktop"
                       "startcenter.desktop"
-                      "net.sourceforge.gscan2pdf.desktop"
+                      "org.scantpaper.desktop"
                       "Alacritty.desktop"
                       "neovide.desktop"
                     ];
@@ -300,9 +313,10 @@ in {
                     windows-layout-extra-shortcuts = lib.gvariant.mkArray [
                       (lib.gvariant.mkDictionaryEntry "id" (lib.gvariant.mkVariant "org.gnome.Nautilus.desktop"))
                       (lib.gvariant.mkDictionaryEntry "id" (lib.gvariant.mkVariant "google-chrome.desktop"))
+                      (lib.gvariant.mkDictionaryEntry "id" (lib.gvariant.mkVariant "firefox.desktop"))
                       (lib.gvariant.mkDictionaryEntry "id" (lib.gvariant.mkVariant "startcenter.desktop"))
                       (lib.gvariant.mkDictionaryEntry "id" (lib.gvariant.mkVariant "thunderbird.desktop"))
-                      (lib.gvariant.mkDictionaryEntry "id" (lib.gvariant.mkVariant "net.sourceforge.gscan2pdf.desktop"))
+                      (lib.gvariant.mkDictionaryEntry "id" (lib.gvariant.mkVariant "org.scantpaper.desktop"))
                       (lib.gvariant.mkDictionaryEntry "id" (lib.gvariant.mkVariant "Alacritty.desktop"))
                       (lib.gvariant.mkDictionaryEntry "id" (lib.gvariant.mkVariant "org.gnome.Settings.desktop"))
                     ];
@@ -360,6 +374,8 @@ in {
           system-config-printer.enable = true;
           traceroute.enable = true;
           wshowkeys.enable = true;
+          firefox.enable = true;
+          google-chrome.enable = true;
         };
         environment = {
           sessionVariables.NIXOS_OZONE_WL = "1";
