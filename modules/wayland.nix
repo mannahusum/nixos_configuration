@@ -218,6 +218,20 @@ in {
           defaultPinentry = "gnome3";
           ui = true;
         };
+        fonts.packages = with pkgs; [
+          corefonts
+          vista-fonts
+          noto-fonts
+          noto-fonts-cjk-sans
+          noto-fonts-color-emoji
+          liberation_ttf
+          fira-code
+          fira-code-symbols
+          mplus-outline-fonts.githubRelease
+          dina-font
+          proggyfonts
+          cascadia-code
+        ];
         environment.systemPackages = with pkgs; let
           arcmenu70 = pkgs.gnomeExtensions.arcmenu.overrideAttrs (oldAttrs: rec {
             version = "70.0";
@@ -230,7 +244,6 @@ in {
           });
         in [
           adwaita-icon-theme
-          cascadia-code
           gjs
           gnomeExtensions.appindicator
           arcmenu70
