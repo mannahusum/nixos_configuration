@@ -24,6 +24,19 @@
       user = "reginam";
     };
 
+    # reginam has no password and is auto-logged in, so a GNOME lock screen
+    # would strand her on a password prompt she cannot satisfy. Harvey is the
+    # only machine with this setup, so disable the lock screen here.
+    programs.dconf.profiles.user.databases = lib.mkAfter [
+      {
+        settings = {
+          "org/gnome/desktop/screensaver" = {
+            lock-enabled = false;
+          };
+        };
+      }
+    ];
+
     # Home directories are ZFS datasets; surface-pro already provides the
     # christian/marianne list, so only add reginam (list options concatenate).
     cadrives.homesFor = ["reginam"];

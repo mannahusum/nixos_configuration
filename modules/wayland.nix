@@ -235,6 +235,8 @@ in {
           gnomeExtensions.appindicator
           arcmenu70
           scantpaper
+          imagemagick
+          sane-backends
           gnomeExtensions.dash-to-panel
           gnomeExtensions.desktop-icons-ng-ding
           # gnomeExtensions.topiconsfix
