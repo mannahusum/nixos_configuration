@@ -93,6 +93,33 @@
       # alexandria over the router; allow both networks for the check.
       networks = ["192.168.10.0/24" "192.168.178.0/24"];
     };
+    # GNOME Desktop Sharing uses a real ACME certificate, registered into each
+    # user's GNOME Remote Desktop data directory by ACME's postRun hook.
+    security.acme = {
+      acceptTerms = true;
+      useRoot = true;
+      defaults.email = "christian@wudika.de";
+      certs."odysseus.windows.catbertsen.de" = {
+        dnsResolver = "205.251.193.108:53";
+        dnsProvider = "route53";
+        environmentFile = config.sops.templates."route53WindowsCatbertsenCredentials".path;
+        webroot = null;
+        postRun = let
+          getent = "${pkgs.getent}/bin/getent";
+          coreutils = pkgs.coreutils;
+        in ''
+          set -eu
+          for user in ${lib.escapeShellArgs config.causers.users}; do
+            home=$(${getent} passwd "$user" | ${coreutils}/bin/cut -d: -f6)
+            group=$(${coreutils}/bin/id -g "$user")
+            dir="$home/.local/share/gnome-remote-desktop"
+            ${coreutils}/bin/install -d -m 700 -o "$user" -g "$group" "$dir"
+            ${coreutils}/bin/install -m 644 -o "$user" -g "$group" cert.pem "$dir/tls.crt"
+            ${coreutils}/bin/install -m 600 -o "$user" -g "$group" key.pem "$dir/tls.key"
+          done
+        '';
+      };
+    };
     caprinters.defaultPrinter = "kyocera5021cdw";
     networking = {
       hostId = "31c099d4";

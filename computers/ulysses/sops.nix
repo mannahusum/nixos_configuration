@@ -46,6 +46,19 @@
           group = "root";
           mode = "0400";
         };
+        "aws/key" = {};
+        "aws/secret" = {};
+        "aws/hosted_zone/windows.catbertsen.de" = {};
+      };
+      templates = {
+        "route53WindowsCatbertsenCredentials" = {
+          content = ''
+            AWS_ACCESS_KEY_ID="${config.sops.placeholder."aws/key"}"
+            AWS_SECRET_ACCESS_KEY="${config.sops.placeholder."aws/secret"}"
+            AWS_REGION=us-east-1
+            AWS_HOSTED_ZONE_ID="${config.sops.placeholder."aws/hosted_zone/windows.catbertsen.de"}"
+          '';
+        };
       };
     };
     systemd.tmpfiles.rules = [

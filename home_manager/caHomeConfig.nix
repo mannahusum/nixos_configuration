@@ -20,6 +20,7 @@
     ./cassh.nix
     ./chrome.nix
     ./filebot.nix
+    ./gnome-remote-desktop-tls.nix
     ./home-snapshots.nix
     ./jviewer.nix
     ./neovim.nix

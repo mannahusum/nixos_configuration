@@ -1,5 +1,6 @@
 {lib, ...}: {
   imports = [
+    ./gnome-remote-desktop-tls.nix
     ./home-snapshots.nix
   ];
 
