@@ -102,6 +102,23 @@ in {
         battery power. Disable this on unattended machines such as file servers.
       '';
     };
+    gnomeSuspendOnAc = lib.mkOption {
+      type = lib.types.bool;
+      default = cfg.gnomeAutoSuspend;
+      description = ''
+        Whether GNOME suspends the machine after it has been idle on AC power.
+        Defaults to `gnomeAutoSuspend`, so per-power-state overrides can be set
+        independently.
+      '';
+    };
+    gnomeSuspendOnBattery = lib.mkOption {
+      type = lib.types.bool;
+      default = cfg.gnomeAutoSuspend;
+      description = ''
+        Whether GNOME suspends the machine after it has been idle on battery
+        power. Defaults to `gnomeAutoSuspend`.
+      '';
+    };
     gnomePowerButtonAction = lib.mkOption {
       type = lib.types.enum ["suspend" "hibernate" "interactive" "nothing"];
       default = "suspend";
@@ -248,6 +265,7 @@ in {
           gnomeExtensions.appindicator
           arcmenu70
           scantpaper
+          papers
           imagemagick
           sane-backends
           gnomeExtensions.dash-to-panel
@@ -282,6 +300,33 @@ in {
         programs = {
           dconf = {
             enable = true;
+            # GDM's greeter uses its own dconf profile, not the `user` profile,
+            # so the settings below must also be written there. Otherwise the
+            # greeter's gsd-power keeps GNOME's default (idle-suspend on AC).
+            profiles.gdm.databases = [
+              {
+                settings."org/gnome/settings-daemon/plugins/power" = {
+                  sleep-inactive-ac-type =
+                    if cfg.gnomeSuspendOnAc
+                    then "suspend"
+                    else "nothing";
+                  sleep-inactive-battery-type =
+                    if cfg.gnomeSuspendOnBattery
+                    then "suspend"
+                    else "nothing";
+                  sleep-inactive-ac-timeout = lib.gvariant.mkInt32 (
+                    if cfg.gnomeSuspendOnAc
+                    then 900
+                    else 0
+                  );
+                  sleep-inactive-battery-timeout = lib.gvariant.mkInt32 (
+                    if cfg.gnomeSuspendOnBattery
+                    then 900
+                    else 0
+                  );
+                };
+              }
+            ];
             profiles.user.databases = [
               {
                 # lockAll = true; # prevents overriding
@@ -291,11 +336,11 @@ in {
                   };
                   "org/gnome/settings-daemon/plugins/power" = {
                     sleep-inactive-ac-type =
-                      if cfg.gnomeAutoSuspend
+                      if cfg.gnomeSuspendOnAc
                       then "suspend"
                       else "nothing";
                     sleep-inactive-battery-type =
-                      if cfg.gnomeAutoSuspend
+                      if cfg.gnomeSuspendOnBattery
                       then "suspend"
                       else "nothing";
                     power-button-action = cfg.gnomePowerButtonAction;
@@ -316,6 +361,7 @@ in {
                       "thunderbird.desktop"
                       "startcenter.desktop"
                       "org.scantpaper.desktop"
+                      "org.gnome.Papers.desktop"
                       "Alacritty.desktop"
                       "neovide.desktop"
                     ];
@@ -332,6 +378,7 @@ in {
                       (lib.gvariant.mkDictionaryEntry "id" (lib.gvariant.mkVariant "startcenter.desktop"))
                       (lib.gvariant.mkDictionaryEntry "id" (lib.gvariant.mkVariant "thunderbird.desktop"))
                       (lib.gvariant.mkDictionaryEntry "id" (lib.gvariant.mkVariant "org.scantpaper.desktop"))
+                      (lib.gvariant.mkDictionaryEntry "id" (lib.gvariant.mkVariant "org.gnome.Papers.desktop"))
                       (lib.gvariant.mkDictionaryEntry "id" (lib.gvariant.mkVariant "Alacritty.desktop"))
                       (lib.gvariant.mkDictionaryEntry "id" (lib.gvariant.mkVariant "org.gnome.Settings.desktop"))
                     ];

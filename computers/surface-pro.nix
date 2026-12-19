@@ -2,6 +2,7 @@
   config,
   disko,
   lanzaboote,
+  lib,
   modulesPath,
   nixos-hardware,
   nixpkgs,
@@ -29,6 +30,88 @@
       espsize = "1G";
       homesFor = ["christian" "marianne"];
     };
+
+    # The automount itself is set up by root, so it needs a root Kerberos
+    # ticket from the host keytab. Per-user access then uses each user's own
+    # ticket via multiuser.
+    systemd.services.cifs-kinit = {
+      description = "Kerberos ticket for root CIFS mounts";
+      wantedBy = ["multi-user.target"];
+      wants = ["network-online.target"];
+      after = ["network-online.target"];
+      path = [pkgs.krb5];
+      serviceConfig = {
+        Type = "oneshot";
+        RemainAfterExit = true;
+        # Harvey's DCs are only reachable while the network is up; retry so a
+        # later autofs mount still has a machine ticket.
+        Restart = "on-failure";
+        RestartSec = "30s";
+      };
+      script = ''
+        kinit -k "${lib.toUpper config.networking.hostName}\$@WINDOWS.CATBERTSEN.DE" || true
+      '';
+    };
+
+    # Network shares of alexandria (192.168.10.251) and ulpia (192.168.178.251).
+    # autofs mounts them on first access (not at boot). The mount itself is
+    # authenticated with the machine account ticket, while multiuser lets
+    # each logged-in user authenticate with their own Kerberos ticket for
+    # actual file rights, including writes.
+    systemd.tmpfiles.rules = [
+      "d /media/alexandria 0755 root root -"
+      "d /media/ulpia 0755 root root -"
+    ];
+    services.autofs = {
+      enable = true;
+      timeout = 60;
+      autoMaster = ''
+        /media/alexandria /etc/auto.alexandria
+        /media/ulpia /etc/auto.ulpia
+      '';
+    };
+    environment.etc = let
+      # Only christian accesses the shares on the Surface machines. Present
+      # them with christian's AD identity so he can move files around.
+      localUid = 1005;
+      localGid = 1005;
+      autoMap = address: shares:
+        lib.concatMapStringsSep "\n" (
+          share: "${share} -fstype=cifs,sec=krb5,multiuser,vers=3.1.1,cruid=${toString localUid},uid=${toString localUid},gid=${toString localGid},forceuid,forcegid,noatime ://${address}/${share}"
+        )
+        shares
+        + "\n";
+      servers = {
+        alexandria = {
+          address = "192.168.10.251";
+          shares = [
+            "audio"
+            "homes"
+            "mini_backup"
+            "tm_share"
+            "ultrastar"
+            "video"
+            "wii"
+          ];
+        };
+        ulpia = {
+          address = "192.168.178.251";
+          shares = [
+            "audio"
+            "homes"
+            "tm_share"
+            "ultrastar"
+            "video"
+            "wii"
+          ];
+        };
+      };
+    in
+      lib.mapAttrs' (
+        name: server:
+          lib.nameValuePair "auto.${name}" {text = autoMap server.address server.shares;}
+      )
+      servers;
     caembedded = {
       enable = true;
       sshKey = "/etc/ssh/ssh_host_ed25519_key";
@@ -48,6 +131,9 @@
     cawayland = {
       enable = true;
       displayManager = "gdm";
+      # Surface machines are interactive: keep battery-idle suspend, but never
+      # sleep/hibernate while plugged in (mains power).
+      gnomeSuspendOnAc = false;
     };
     causers = {
       desktop = true;
@@ -59,8 +145,21 @@
         enable = true;
       };
     };
+    # GNOME Desktop Sharing (RDP/VNC through gnome-remote-desktop).
+    services.gnome.gnome-remote-desktop.enable = true;
+    # Turn the RDP backend on for the logged-in desktop users. Credentials
+    # still have to be set once in GNOME Settings -> Sharing.
+    programs.dconf.profiles.user.databases = lib.mkAfter [
+      {
+        settings."org/gnome/desktop/remote-desktop/rdp" = {
+          enable = true;
+        };
+      }
+    ];
+
     networking = {
       firewall.enable = false;
+      firewall.allowedTCPPorts = [3389 5900];
       networkmanager = {
         enable = true;
       };

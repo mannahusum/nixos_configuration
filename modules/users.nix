@@ -172,32 +172,38 @@ in {
             ];
           })
           // (lib.optionalAttrs (builtins.elem "marianne" cfg.users) {
-            marianne = {
-              nixpkgs = {
-                inherit overlays;
-                system = pkgs.stdenv.hostPlatform.system;
-                config.allowUnfreePredicate = pkg:
-                  builtins.elem (nixpkgs.lib.getName pkg) [
-                    "google-chrome"
-                    "makemkv"
-                    "unrar"
+            marianne = lib.mkMerge [
+              (import ../home_manager/marianne.nix)
+              {
+                nixpkgs = {
+                  inherit overlays;
+                  system = pkgs.stdenv.hostPlatform.system;
+                  config.allowUnfreePredicate = pkg:
+                    builtins.elem (nixpkgs.lib.getName pkg) [
+                      "google-chrome"
+                      "makemkv"
+                      "unrar"
+                    ];
+                };
+                home = {
+                  packages = with pkgs; [
+                    alacritty
+                    google-chrome
+                    scantpaper
+                    libreoffice
+                    nautilus
+                    neovide
+                    sane-backends
+                    thunderbird
+                    weasis
                   ];
-              };
-              home = {
-                packages = with pkgs; [
-                  alacritty
-                  google-chrome
-                  gscan2pdf
-                  libreoffice
-                  nautilus
-                  neovide
-                  sane-backends
-                  thunderbird
-                  weasis
-                ];
-                stateVersion = "26.05";
-              };
-            };
+                  stateVersion = "26.05";
+                };
+              }
+            ];
+          })
+          // (lib.optionalAttrs (builtins.elem "reginam" cfg.users) {
+            reginam = import ../home_manager/reginam.nix;
           });
 
         security.sudo.wheelNeedsPassword = false;

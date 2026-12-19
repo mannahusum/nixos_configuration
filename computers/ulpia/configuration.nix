@@ -103,6 +103,8 @@
     };
     cabackupclient = {
       enable = true;
+      # alexandria.local (mDNS) does not resolve reliably here; use the AD DNS
+      # name, which is pinned in extraHosts below.
       serverAddress = "alexandria.windows.catbertsen.de";
       serverHostkey = ../alexandria/extra-files/etc/ssh/ssh_host_ed25519_key.pub;
       remoteUser = "alexandria-backup";
@@ -287,6 +289,46 @@
       tpm2-tss
       xterm # for resize command
     ];
+
+    # Read-only views of alexandria's tank/media backup, which is received
+    # into tank/backup/alexandria on ulpia. The datasets stay read-write for
+    # syncoid; only these mount points are read-only. A oneshot unit discovers
+    # the children that currently exist, so it also picks up ultrastar/video
+    # once the seed receive has created them.
+    systemd.tmpfiles.rules = [
+      "d /media/alexandria 0755 root root -"
+    ];
+    systemd.services.alexandria-media-view = let
+      mediaView = pkgs.writeShellApplication {
+        name = "alexandria-media-view";
+        runtimeInputs = [pkgs.zfs pkgs.util-linux pkgs.gawk];
+        text = ''
+          set -eu
+          media=tank/backup/alexandria/tank/media
+          root=/media/alexandria
+          zfs list -H -o name -r "$media" | while IFS= read -r ds; do
+            [ "$ds" = "$media" ] && continue
+            child="''${ds#"$media/"}"
+            target="$root/$child"
+            if findmnt -M "$target" >/dev/null 2>&1; then
+              continue
+            fi
+            mkdir -p "$target"
+            zfs set mountpoint=legacy "$ds"
+            mount -t zfs -o ro,noatime "$ds" "$target"
+          done
+        '';
+      };
+    in {
+      description = "Mount read-only views of alexandria's tank/media backup";
+      wantedBy = ["multi-user.target"];
+      after = ["zfs-import.target" "zfs-mount.service"];
+      serviceConfig = {
+        Type = "oneshot";
+        RemainAfterExit = true;
+        ExecStart = "${mediaView}/bin/alexandria-media-view";
+      };
+    };
 
     system.stateVersion = "23.11";
   };
