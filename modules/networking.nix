@@ -60,6 +60,8 @@ in {
       extraHosts = lib.mkBefore ''
         192.168.10.252 archon.windows.catbertsen.de archon
         192.168.178.252 consul.windows.catbertsen.de consul
+        192.168.10.251 alexandria.windows.catbertsen.de alexandria
+        192.168.178.251 ulpia.windows.catbertsen.de ulpia
       '';
     };
 

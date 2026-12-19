@@ -15,7 +15,7 @@
     casmbclient.enable = true;
     cabackupclient = {
       enable = true;
-      serverAddress = "ulpia.local";
+      serverAddress = "ulpia.windows.catbertsen.de";
       serverHostkey = ../ulpia/extra-files/etc/ssh/ssh_host_ed25519_key.pub;
       remoteUser = "ulpia-backup";
       dataSets = ["rpool/home"];

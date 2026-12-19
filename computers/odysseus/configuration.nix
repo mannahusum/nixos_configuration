@@ -85,11 +85,13 @@
     };
     cabackupclient = {
       enable = true;
-      serverAddress = "alexandria.local";
+      serverAddress = "alexandria.windows.catbertsen.de";
       serverHostkey = ../alexandria/extra-files/etc/ssh/ssh_host_ed25519_key.pub;
       remoteUser = "alexandria-backup";
       dataSets = ["rpool/home"];
-      networks = ["192.168.10.0/24"];
+      # Odysseus normally lives on the 192.168.178 network and reaches
+      # alexandria over the router; allow both networks for the check.
+      networks = ["192.168.10.0/24" "192.168.178.0/24"];
     };
     caprinters.defaultPrinter = "kyocera5021cdw";
     networking = {

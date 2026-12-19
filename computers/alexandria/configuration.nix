@@ -72,7 +72,9 @@
     };
     cabackupclient = {
       enable = true;
-      serverAddress = "ulpia.local";
+      # ulpia.local (mDNS) is not reliable; use the AD DNS name, which is
+      # pinned in modules/networking.nix.
+      serverAddress = "ulpia.windows.catbertsen.de";
       serverHostkey = ../ulpia/extra-files/etc/ssh/ssh_host_ed25519_key.pub;
       remoteUser = "ulpia-backup";
       dataSets = [

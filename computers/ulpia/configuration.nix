@@ -103,7 +103,7 @@
     };
     cabackupclient = {
       enable = true;
-      serverAddress = "alexandria.local";
+      serverAddress = "alexandria.windows.catbertsen.de";
       serverHostkey = ../alexandria/extra-files/etc/ssh/ssh_host_ed25519_key.pub;
       remoteUser = "alexandria-backup";
       dataSets = [

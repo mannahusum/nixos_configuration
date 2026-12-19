@@ -126,7 +126,6 @@ in {
                 "${right}" = {
                   use_template = ["production"];
                   recursive = true;
-                  process_children_only = true;
                 };
               }
           ) {}
@@ -136,6 +135,10 @@ in {
         {
           enable = true;
           sshKey = config.sops.secrets."syncoid/private".path;
+          # Snapshots are created by sanoid; let syncoid use those existing
+          # snapshots as the common incremental base instead of creating and
+          # pruning its own syncoid_* sync snapshots.
+          commonArgs = ["--no-sync-snap"];
           commands =
             lib.lists.foldl (
               left: right:
