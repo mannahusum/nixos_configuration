@@ -3,6 +3,10 @@
   lib,
   ...
 }: {
+  imports = [
+    ./home-snapshots.nix
+  ];
+
   home = {
     packages = with pkgs; [
       libation

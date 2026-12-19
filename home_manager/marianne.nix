@@ -1,4 +1,8 @@
 {lib, ...}: {
+  imports = [
+    ./home-snapshots.nix
+  ];
+
   # GNOME keyboard: plain German first, Neo second, US third. The generated
   # XKB variant list is `,neo,` (not `neo,,`).
   dconf.settings."org/gnome/desktop/input-sources" = {

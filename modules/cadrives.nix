@@ -121,6 +121,28 @@ in {
         };
       };
 
+      # Only make the snapshot directory visible for real user home datasets
+      # that actually exist on this host; tank/media and other drives are left
+      # alone.
+      systemd.services.home-snapshot-snapdir = {
+        description = "Expose ZFS snapshot directories in user homes";
+        wantedBy = ["multi-user.target"];
+        after = ["zfs-import.target" "zfs-mount.service"];
+        serviceConfig = {
+          Type = "oneshot";
+          RemainAfterExit = true;
+        };
+        path = [pkgs.zfs];
+        script = ''
+          for user in ${lib.escapeShellArgs cfg.homesFor}; do
+            dataset="rpool/home/$user"
+            if zfs list -H -o name "$dataset" >/dev/null 2>&1; then
+              zfs set snapdir=visible "$dataset"
+            fi
+          done
+        '';
+      };
+
       disko.devices = {
         disk = let
           bootlayout = device: {
@@ -364,7 +386,6 @@ in {
                 "media/games" = smbShare "/media/games";
                 "media/games/wii" = smbShare "/media/games/wii";
                 "media/images" = smbShare "/media/images";
-                "media/onqm" = smbShare "/media/onqm";
                 "media/software" = smbShare "/media/software";
                 "media/ultrastar" = smbShare "/media/ultrastar";
                 "media/video" = smbShare "/media/video";

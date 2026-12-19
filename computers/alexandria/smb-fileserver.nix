@@ -201,32 +201,6 @@ in {
         wii = smbShare "/media/games/wii";
         video = smbShare "/media/video";
         ultrastar = smbShare "/media/ultrastar";
-        onqm = {
-          path = "/media/onqm";
-          "public" = "no";
-          "valid users" = "christian";
-          "read only" = "no";
-          "map acl inherit" = "yes";
-          "inherit acls" = "yes";
-          "vfs objects" = "fruit acl_xattr";
-          "acl_xattr:default acl style" = "posix";
-          "access based share enum" = "yes";
-          # "hide unreadable" = "yes";
-          "smb3 unix extensions" = "yes";
-        };
-        "tm_share" = {
-          "path" = "/media/tm_share";
-          "valid users" = "christian";
-          "public" = "no";
-          "writeable" = "yes";
-          "force user" = "christian";
-          "fruit:aapl" = "yes";
-          "fruit:time machine" = "yes";
-          "fruit:resource" = "xattr";
-          "vfs objects" = "catia fruit streams_xattr acl_xattr";
-          "acl_xattr:default acl style" = "posix";
-          "smb3 unix extensions" = "yes";
-        };
         # Dedicated Time Machine target for the Mac mini, backed by its own
         # ZFS dataset (tank/backup/mini → /media/backup_mini).
         "mini_backup" = {

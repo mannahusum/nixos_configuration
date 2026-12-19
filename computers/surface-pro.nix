@@ -88,7 +88,6 @@
             "audio"
             "homes"
             "mini_backup"
-            "tm_share"
             "ultrastar"
             "video"
             "wii"
@@ -99,7 +98,6 @@
           shares = [
             "audio"
             "homes"
-            "tm_share"
             "ultrastar"
             "video"
             "wii"
