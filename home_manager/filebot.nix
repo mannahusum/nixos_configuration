@@ -23,10 +23,12 @@ in {
   };
 
   config = mkIf (cfg.license != null) {
-    xdg.dataFile.".local/share/filebot/data/.license".source = cfg.license;
+    # The license is often a runtime path such as a sops secret; keep it as an
+    # out-of-store symlink so evaluation does not need to read /run/secrets.
+    xdg.dataFile."filebot/data/.license".source =
+      config.lib.file.mkOutOfStoreSymlink cfg.license;
     home.packages = with pkgs; [
       filebot
     ];
   };
 }
-

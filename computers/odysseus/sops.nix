@@ -46,6 +46,11 @@
         "aws/key" = {};
         "aws/secret" = {};
         "aws/hosted_zone/windows.catbertsen.de" = {};
+        "filebot/license" = {
+          owner = "christian";
+          group = "christian";
+          mode = "0400";
+        };
       };
       templates = {
         "route53WindowsCatbertsenCredentials" = {

@@ -1,6 +1,15 @@
 final: prev: {
   disktype = final.callPackage ./disktype.nix {};
   snapshot-explorer = final.callPackage ./snapshot-explorer.nix {};
+  # Java AWT cannot reparent XWayland windows under Wayland compositors.
+  filebot = prev.symlinkJoin {
+    name = "filebot";
+    paths = [prev.filebot];
+    nativeBuildInputs = [prev.makeWrapper];
+    postBuild = ''
+      wrapProgram $out/bin/filebot --set _JAVA_AWT_WM_NONREPARENTING 1
+    '';
+  };
 
   mf660cppd = let
     driver = final.requireFile {

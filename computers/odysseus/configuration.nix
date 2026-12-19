@@ -15,6 +15,8 @@
     cadrives.system = ["/dev/disk/by-id/nvme-KBG30ZPZ512G_TOSHIBA_988Y10GMYMMS"];
     # Samba client configuration (smbclient over Kerberos) for the AD member.
     casmbclient.enable = true;
+    # Filebot license is stored in sops and installed by home-manager.
+    causers.filebotLicense = config.sops.secrets."filebot/license".path;
     environment.systemPackages = with pkgs; [
       adcli
       krb5

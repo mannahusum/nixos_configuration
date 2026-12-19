@@ -35,6 +35,7 @@
     system = system_type;
     config.allowUnfreePredicate = pkg:
       builtins.elem (nixpkgs.lib.getName pkg) [
+        "filebot"
         "google-chrome"
         "makemkv"
         "unrar"
