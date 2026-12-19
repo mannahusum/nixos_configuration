@@ -293,6 +293,12 @@
       nvidiaAccelerationPath = "/dev/dri/by-path/pci-0000:01:00.0-render";
     };
     users.groups.media.members = ["christian" "marianne" "jellyfin"];
+    # AD group Medien is RFC2307 gid 3000; keep the local group at the same
+    # gid so jellyfin's local OS access lines up with the AD group.
+    users.groups.Medien = {
+      gid = 3000;
+      members = ["christian" "marianne" "jellyfin" "arm"];
+    };
     systemd.services.rasdaemon.path = with pkgs; [
       ipmitool
     ];

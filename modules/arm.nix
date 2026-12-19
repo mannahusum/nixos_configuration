@@ -46,6 +46,8 @@ in {
     users.users.arm = {
       home = "/media/arm"; # Home-Verzeichnis
       uid = 1000;
+      # ARM writes ripped media into /media; Medien is the shared media group.
+      group = "Medien";
       homeMode = "755";
       extraGroups = ["cdrom" "video"];
     };
@@ -55,7 +57,7 @@ in {
 
     services.automatic-ripping-machine = {
       user = "arm";
-      group = "media";
+      group = "Medien";
       enable = true;
       enableTranscoding = true;
       appriseSettings = {
@@ -137,9 +139,8 @@ in {
     networking.firewall = {
       allowedTCPPorts = [28982];
     };
-    environment.systemPackages =
-      with pkgs; [
-        mkvtoolnix-cli
-      ];
+    environment.systemPackages = with pkgs; [
+      mkvtoolnix-cli
+    ];
   };
 }
