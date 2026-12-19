@@ -15,6 +15,9 @@ with lib; let
   smbShare = path: {
     inherit path;
     "read only" = "no";
+    # Shared media lives under Medien (gid 3000); force the SMB session's
+    # effective group so created files/directories stay in that group.
+    "force group" = "medien";
     "map acl inherit" = "yes";
     "inherit acls" = "yes";
     "vfs objects" = "fruit acl_xattr";
