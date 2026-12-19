@@ -1,5 +1,6 @@
 final: prev: {
   disktype = final.callPackage ./disktype.nix {};
+  snapshot-explorer = final.callPackage ./snapshot-explorer.nix {};
 
   mf660cppd = let
     driver = final.requireFile {

@@ -194,6 +194,7 @@ in {
                     nautilus
                     neovide
                     sane-backends
+                    snapshot-explorer
                     thunderbird
                     weasis
                   ];

@@ -94,6 +94,7 @@ in {
         pandoc
         pdftk
         qrcode
+        snapshot-explorer
         texliveFull
         tk-8_6
         zathura
