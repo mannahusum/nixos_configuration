@@ -56,6 +56,9 @@ in {
       sssd
       krb5
       realmd
+      # Samba's dns_update needs `nsupdate` to register its DNS records (SRV,
+      # CNAME, A) on first startup; the default hardcodes /usr/bin/nsupdate.
+      bind
     ];
 
     security.krb5 = {
@@ -153,6 +156,9 @@ in {
           # UDP 88 on that IPv6 address and dies with ADDRESS_NOT_ASSOCIATED.
           "interfaces" = "127.0.0.1 eth0";
           "bind interfaces only" = "yes";
+          # Register our DNS records through nsupdate (RFC2136/GSSAPI) instead
+          # of the hardcoded /usr/bin/nsupdate that does not exist on NixOS.
+          "nsupdate command" = "${pkgs.bind}/bin/nsupdate -g";
           "realm" = "${strings.toUpper cfg.domain}";
           "server role" = "active directory domain controller";
           "workgroup" = cfg.workgroup;

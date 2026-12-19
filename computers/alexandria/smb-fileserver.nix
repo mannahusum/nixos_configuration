@@ -71,7 +71,7 @@ in {
       enable = true;
       settings = {
         sssd = {
-          services = "nss, pam";
+          services = "nss, pam, ifp";
           domains = adDomain;
         };
         "domain/${adDomain}" = {

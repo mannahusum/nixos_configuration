@@ -1,8 +1,13 @@
-{lib, ...}: {
+{
+  lib,
+  pkgs,
+  ...
+}: {
   imports = [
     ../surface-pro.nix
     ./sops.nix
     ./wireguard.nix
+    ../../modules/samba-client.nix
   ];
 
   config = {
@@ -12,8 +17,9 @@
     caprinters.enable = lib.mkForce false;
 
     # Harvey is a tablet: suspend/resume works (verified with rtcwake), so keep
-    # GNOME's idle auto-suspend enabled. The default in `cawayland` is true.
-    # The power button is the wake path: waking it must not re-suspend it.
+    # GNOME's battery-idle auto-suspend enabled. `surface-pro.nix` turns
+    # AC-idle suspend off for all Surface machines. The power button is the
+    # wake path: waking it must not re-suspend it.
     cawayland.gnomePowerButtonAction = "nothing";
 
     # Regina Marquart is a local account on harvey. Christian is our SSH user
@@ -54,9 +60,61 @@
       export XKB_DEFAULT_OPTIONS=",,"
     '';
 
+    # Harvey is an AD member: pin the DCs explicitly because the WiFi DNS
+    # does not route the AD zone.
+    casmbclient.enable = true;
+    environment.systemPackages = with pkgs; [
+      adcli
+      krb5
+      realmd
+    ];
+    security.krb5 = {
+      enable = true;
+      package = pkgs.krb5;
+      settings = {
+        libdefaults = {
+          default_realm = "WINDOWS.CATBERTSEN.DE";
+          dns_lookup_realm = "false";
+          dns_lookup_kdc = "true";
+        };
+        realms."WINDOWS.CATBERTSEN.DE" = {
+          kdc = ["192.168.178.252" "192.168.10.252"];
+          admin_server = "192.168.178.252";
+        };
+      };
+    };
+    services.sssd = {
+      enable = true;
+      settings = {
+        sssd = {
+          services = "nss, pam";
+          domains = "windows.catbertsen.de";
+        };
+        "domain/windows.catbertsen.de" = {
+          id_provider = "ad";
+          auth_provider = "ad";
+          access_provider = "ad";
+          ad_domain = "windows.catbertsen.de";
+          ad_server = "consul.windows.catbertsen.de";
+          ad_backup_server = "archon.windows.catbertsen.de";
+          krb5_realm = "WINDOWS.CATBERTSEN.DE";
+          cache_only = "false";
+          ldap_id_mapping = "false";
+          use_fully_qualified_names = "false";
+          fallback_homedir = "/home/%u@%d";
+          default_shell = "/run/current-system/sw/bin/bash";
+        };
+      };
+    };
+    system.nssDatabases = {
+      passwd = lib.mkOrder 500 ["sss"];
+      group = lib.mkOrder 500 ["sss"];
+    };
     networking = {
       hostId = "81f167bf";
       hostName = "harvey";
+      domain = "windows.catbertsen.de";
+      extraHosts = "192.168.10.252 archon.windows.catbertsen.de archon 192.168.178.252 consul.windows.catbertsen.de consul";
     };
   };
 }

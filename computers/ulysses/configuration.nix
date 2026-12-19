@@ -1,4 +1,5 @@
 {
+  config,
   lib,
   pkgs,
   ...
@@ -13,6 +14,7 @@
     cadrives.system = ["/dev/disk/by-id/nvme-KBG30ZPZ512G_TOSHIBA_494Y1154YMMS"];
     # Samba client configuration (smbclient over Kerberos) for the AD member.
     casmbclient.enable = true;
+    causers.users = ["christian" "marianne"];
     cabackupclient = {
       enable = true;
       serverAddress = "ulpia.windows.catbertsen.de";
@@ -99,6 +101,36 @@
     system.nssDatabases = {
       passwd = lib.mkOrder 500 ["sss"];
       group = lib.mkOrder 500 ["sss"];
+    };
+    # Keep a local account (e.g. mom's) and the AD account in sync on
+    # password changes. pam_unix runs first so it prompts once and stores the
+    # new password on the PAM stack; pam_sss then reuses it for the AD change.
+    # pam_unix is `required` so a successful local change does not stop the
+    # stack; pam_sss is `sufficient` so a failed AD change (domain offline)
+    # still leaves the local password changed.
+    security.pam.services = {
+      passwd.rules.password = {
+        unix.control = lib.mkForce "required";
+        sss.settings = {
+          use_authtok = true;
+          use_first_pass = true;
+        };
+      };
+      login.rules = {
+        # GDM's gdm-password substacks the login service, so this also covers
+        # expired-password changes at graphical login.
+        password = {
+          unix.control = lib.mkForce "required";
+          sss.settings = {
+            use_authtok = true;
+            use_first_pass = true;
+          };
+        };
+        # Prefer AD/SSSD for authentication so mom gets a Kerberos ticket;
+        # fall back to the local shadow entry when the domain is unreachable.
+        auth.sss.order =
+          config.security.pam.services.login.rules.auth.unix.order - 100;
+      };
     };
     # No password auth over SSH: use an existing Kerberos ticket (SSO). The
     # stock OpenSSH is built without GSSAPI, so use the Kerberos build.

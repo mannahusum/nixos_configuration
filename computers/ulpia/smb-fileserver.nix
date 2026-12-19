@@ -71,7 +71,7 @@ in {
       enable = true;
       settings = {
         sssd = {
-          services = "nss, pam";
+          services = "nss, pam, ifp";
           domains = adDomain;
         };
         "domain/${adDomain}" = {
@@ -272,8 +272,9 @@ in {
     domain = adDomain;
     firewall.extraCommands = ''iptables -t raw -A OUTPUT -p udp -m udp --dport 137 -j CT --helper netbios-ns'';
     # Ulpia's own consul DC is local; pin it so SSSD can canonicalize it for
-    # GSSAPI before the AD DNS zone is available.
-    extraHosts = "192.168.178.252 consul.windows.catbertsen.de consul 192.168.10.252 archon.windows.catbertsen.de archon";
+    # GSSAPI before the AD DNS zone is available. The shared DC and alexandria
+    # pins live in modules/networking.nix (multi-line, so /etc/hosts stays
+    # well-formed).
     # The host firewall sees packets destined for the consul DC's container
     # address, so open the AD service ports here as well.
     firewall.allowedTCPPorts = [

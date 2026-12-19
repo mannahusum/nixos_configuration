@@ -19,7 +19,22 @@ in {
   };
 
   config = lib.mkIf cfg.enable {
-    environment.systemPackages = [pkgs.samba];
+    environment.systemPackages = [
+      pkgs.samba
+      pkgs.cifs-utils
+      pkgs.keyutils
+    ];
+
+    # Kernel CIFS mounts with sec=krb5 need request-key to call cifs.upcall.
+    # NixOS does not install that upcall configuration, and the kernel invokes
+    # /sbin/request-key directly, so provide both.
+    environment.etc."request-key.conf".text = ''
+      create cifs.spnego * * ${lib.getBin pkgs.cifs-utils}/sbin/cifs.upcall %k
+      create cifs.idmap * * ${lib.getBin pkgs.cifs-utils}/sbin/cifs.idmap %k
+    '';
+    systemd.tmpfiles.rules = [
+      "L /sbin - - - - /run/current-system/sw/sbin"
+    ];
 
     # smbclient's bundled Heimdal reads the Kerberos ccache from KRB5CCNAME.
     # SSSD's KCM ticket is not readable by that Heimdal build, so keep the
