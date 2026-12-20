@@ -40,8 +40,13 @@ in {
     # SSSD's KCM ticket is not readable by that Heimdal build, so keep the
     # Kerberos ticket in a FILE ccache on plain members: smbclient then picks
     # up the ticket automatically and authenticates via Kerberos, no prompt.
-    services.sssd.settings."domain/windows.catbertsen.de".krb5_ccache_type = "FILE";
+    # SSSD 2.13 replaced krb5_ccache_type with krb5_ccname_template; the old
+    # option is ignored and silently falls back to a KCM cache.
+    services.sssd.settings."domain/windows.catbertsen.de".krb5_ccname_template = lib.mkForce "FILE:/tmp/krb5cc_%U";
     security.krb5.settings.libdefaults.default_ccache_name = lib.mkForce "FILE:/tmp/krb5cc_%{uid}";
+    # SSSD handles Kerberos itself; pam-krb5 additionally overwrites
+    # KRB5CCNAME with a KCM cache during login.
+    security.pam.krb5.enable = lib.mkForce false;
 
     environment.etc."samba/smb.conf".text = ''
       # Samba client configuration for AD domain members that are not file

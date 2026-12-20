@@ -216,7 +216,6 @@
           ad_server = "archon.windows.catbertsen.de";
           ad_backup_server = "consul.windows.catbertsen.de";
           krb5_realm = "WINDOWS.CATBERTSEN.DE";
-          cache_only = "false";
           # Honor RFC2307 POSIX attributes stored in AD.
           ldap_id_mapping = "false";
           use_fully_qualified_names = "false";

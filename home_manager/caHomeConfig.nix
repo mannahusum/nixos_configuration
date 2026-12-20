@@ -9,6 +9,7 @@
   overlays,
   pinentry,
   system_type,
+  swaylock ? true,
   withExtraSocket ? false,
   ui ? true,
   ...
@@ -66,6 +67,7 @@
     sway = {
       inherit keyboardSettings graphicsSettings;
       enable = ui;
+      swaylock = swaylock;
     };
   };
   programs.opencode.xolotl = {

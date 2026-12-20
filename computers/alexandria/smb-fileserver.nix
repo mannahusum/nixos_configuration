@@ -86,7 +86,6 @@ in {
           # Fail over to the second DC; DNS SRV round-robin is not reliable.
           ad_backup_server = "consul.windows.catbertsen.de";
           krb5_realm = strings.toUpper adDomain;
-          cache_only = "false";
           # Honor RFC2307 POSIX attributes stored in AD (uidNumber/gidNumber),
           # so domain users can mirror local numeric IDs.
           ldap_id_mapping = "false";

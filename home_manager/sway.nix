@@ -23,6 +23,13 @@
       default = "";
       description = "Graphics settings used for Sway sessions";
     };
+    swaylock = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = ''
+        Whether to enable swaylock and the swayidle screen-lock timers
+      '';
+    };
   };
 
   config = let
@@ -107,7 +114,7 @@
         NIXOS_OZONE_WL = 1;
       };
       programs.swaylock = {
-        enable = true;
+        enable = cfg.swaylock;
         settings = {
           ignore-empty-password = true;
           show-failed-attempts = true;
@@ -118,20 +125,26 @@
       };
       services.swayidle = {
         enable = true;
-        timeouts = [
+        timeouts =
+          [
+            {
+              timeout = 600;
+              command = "${pkgs.sway}/bin/swaymsg output * power off";
+            }
+          ]
+          ++ lib.optionals cfg.swaylock [
+            {
+              timeout = 300;
+              command = "${pkgs.swaylock}/bin/swaylock -f";
+            }
+          ];
+        events =
           {
-            timeout = 300;
-            command = "${pkgs.swaylock}/bin/swaylock -f";
+            "after-resume" = "${pkgs.sway}/bin/swaymsg output * power on";
           }
-          {
-            timeout = 600;
-            command = "${pkgs.sway}/bin/swaymsg output * power off";
-          }
-        ];
-        events = {
-          "before-sleep" = "${pkgs.swaylock}/bin/swaylock -f";
-          "after-resume" = "${pkgs.sway}/bin/swaymsg output * power on";
-        };
+          // lib.optionalAttrs cfg.swaylock {
+            "before-sleep" = "${pkgs.swaylock}/bin/swaylock -f";
+          };
       };
 
       wayland.windowManager.sway = {

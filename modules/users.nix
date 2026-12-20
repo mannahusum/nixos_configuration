@@ -42,6 +42,13 @@ in {
 
     ui = lib.mkEnableOption "Install a graphical user interface";
     desktop = lib.mkEnableOption "Install the packages only needed for desktop computers";
+    swaylock = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = ''
+        Whether to enable swaylock and the swayidle screen-lock timers
+      '';
+    };
 
     filebotLicense = lib.mkOption {
       type = lib.types.nullOr lib.types.path;
@@ -158,7 +165,7 @@ in {
             christian = lib.mkMerge [
               (import ../home_manager/caHomeConfig.nix {
                 inherit config nixpkgs overlays;
-                inherit (cfg) desktop filebotLicense ui;
+                inherit (cfg) desktop filebotLicense ui swaylock;
                 keyboardSettings = config.cawayland.keyboardSettings;
                 graphicsSettings = config.cawayland.graphicsSettings;
                 system_type = pkgs.stdenv.hostPlatform.system;

@@ -98,7 +98,6 @@
           ad_server = "consul.windows.catbertsen.de";
           ad_backup_server = "archon.windows.catbertsen.de";
           krb5_realm = "WINDOWS.CATBERTSEN.DE";
-          cache_only = "false";
           ldap_id_mapping = "false";
           use_fully_qualified_names = "false";
           fallback_homedir = "/home/%u@%d";

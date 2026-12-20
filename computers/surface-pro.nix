@@ -44,12 +44,14 @@
         Type = "oneshot";
         RemainAfterExit = true;
         # Harvey's DCs are only reachable while the network is up; retry so a
-        # later autofs mount still has a machine ticket.
+        # later autofs mount still has a machine ticket. Use an explicit FILE
+        # ccache because CIFS upcall does not use the root KCM cache.
+        Environment = "KRB5CCNAME=FILE:/tmp/krb5cc_0";
         Restart = "on-failure";
         RestartSec = "30s";
       };
       script = ''
-        kinit -k "${lib.toUpper config.networking.hostName}\$@WINDOWS.CATBERTSEN.DE" || true
+        kinit -k "${lib.toUpper config.networking.hostName}\$@WINDOWS.CATBERTSEN.DE"
       '';
     };
 
@@ -136,6 +138,9 @@
     causers = {
       desktop = true;
       ui = true;
+      # Swaylock does not accept the password on the Surface machines; disable
+      # idle locking there, while desktop machines keep it.
+      swaylock = false;
     };
     services = {
       pcscd.enable = true;
