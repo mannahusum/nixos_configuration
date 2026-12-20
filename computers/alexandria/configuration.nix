@@ -33,6 +33,11 @@
       "ata-ST14000NM001G-2KJ103_ZL2BAQXD"
       "ata-ST14000NM001G-2KJ103_ZL2DA7SJ"
     ];
+    # lm_sensors builds sensord only when explicitly requested; package the
+    # override so the daemon and the CLI come from the same build.
+    lmSensors = pkgs.lm_sensors.override {
+      sensord = true;
+    };
   in {
     boot = {
       lanzaboote = {
@@ -54,7 +59,9 @@
           emergencyAccess = true;
         };
       };
-      kernelModules = ["kvm-intel"];
+      # coretemp for the CPU, jc42 for the SMBus memory sensors; i2c_i801 is
+      # the SMBus bus driver sensors-detect recommends.
+      kernelModules = ["kvm-intel" "coretemp" "jc42" "i2c_i801"];
 
       kernelParams = [
         "console=ttyS0,115200"
@@ -341,6 +348,7 @@
       fdupes
       git-crypt
       ipmitool
+      lmSensors
       makemkv
       neovim
       rasdaemon
@@ -350,6 +358,27 @@
       tpm2-tss
       xterm # for resize command
     ];
+
+    # Match sensors-detect on the Intel S1200SP board: coretemp for the CPU,
+    # jc42 for the SMBus memory sensors, i2c_i801 for the SMBus bus.
+    # The IPMI BMC KCS chip has no lm_sensors driver; use ipmitool for BMC data.
+    environment.etc."sysconfig/lm_sensors".text = ''
+      HWMON_MODULES="coretemp jc42"
+      BUS_MODULES="i2c_i801"
+    '';
+
+    systemd.services.sensord = {
+      description = "lm_sensors sensor logging daemon";
+      wantedBy = ["multi-user.target"];
+      after = ["systemd-modules-load.service"];
+      serviceConfig = {
+        ExecStart = "${lmSensors}/bin/sensord -i 60 -l 30 -f daemon";
+        Type = "forking";
+        PIDFile = "/run/sensord.pid";
+        Restart = "always";
+        RestartSec = "10s";
+      };
+    };
 
     system.stateVersion = "23.11";
   };
