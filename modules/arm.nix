@@ -110,11 +110,16 @@ in {
     systemd.services = {
       "arm@" = {
         serviceConfig = {
+          # New files/directories must be group-writable for Medien.
+          UMask = "0002";
           DeviceAllow = [
             "/dev/%I rwm"
           ];
           ReadWritePaths = [
             "/media/arm"
+            # completed/ is a symlink into /media/video; systemd needs the
+            # target path explicitly for ProtectSystem=strict.
+            "/media/video/arm-completed"
             "/mnt/dev/%I"
             config.security.wrapperDir
             (dirOf config.sops.secrets."ripping/makemkv.key".path)
