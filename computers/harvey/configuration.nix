@@ -51,8 +51,10 @@
     # Christian's Sway keeps Neo via the shared configuration.
     console.keyMap = lib.mkForce "de";
 
-    # The regreet login session uses plain German first and Neo second; the
-    # user session keeps Neo first (the shared default).
+    # GDM's greeter uses the system X11 XKB settings: plain German first and
+    # Neo second. Christian's Sway session keeps Neo first from the shared
+    # keyboard settings.
+    services.xserver.xkb.variant = lib.mkForce ",neo,";
     cawayland.greeterKeyboardSettings = ''
       export XKB_DEFAULT_LAYOUT="de,de,us"
       export XKB_DEFAULT_MODEL="pc105"
