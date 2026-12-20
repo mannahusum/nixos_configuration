@@ -22,6 +22,10 @@ with lib; let
     "vfs objects" = "fruit acl_xattr";
     "acl_xattr:default acl style" = "posix";
     "smb3 unix extensions" = "yes";
+    # Keep new files group-writable and new directories group-writable and
+    # traversable; the setgid bit on the media directories preserves medien.
+    "create mask" = "0664";
+    "directory mask" = "0775";
     "fruit:resource" = "xattr";
   };
 in {

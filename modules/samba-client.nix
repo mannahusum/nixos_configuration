@@ -47,6 +47,9 @@ in {
     # SSSD handles Kerberos itself; pam-krb5 additionally overwrites
     # KRB5CCNAME with a KCM cache during login.
     security.pam.krb5.enable = lib.mkForce false;
+    # Do not start SSSD's KCM service; the CIFS/Heimdal clients need a FILE
+    # ccache, and KCM tickets survive reboots and get reused by SSSD.
+    services.sssd.kcm = lib.mkForce false;
 
     environment.etc."samba/smb.conf".text = ''
       # Samba client configuration for AD domain members that are not file

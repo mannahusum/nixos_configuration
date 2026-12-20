@@ -73,13 +73,16 @@
       '';
     };
     environment.etc = let
-      # Only christian accesses the shares on the Surface machines. Present
-      # them with christian's AD identity so he can move files around.
+      # Only christian accesses the shares on the Surface machines. The mount
+      # is done by root, but `cruid` makes the CIFS upcall use christian's
+      # Kerberos ticket, so the server still enforces christian's rights.
       localUid = 1005;
-      localGid = 1005;
       autoMap = address: shares:
         lib.concatMapStringsSep "\n" (
-          share: "${share} -fstype=cifs,sec=krb5,multiuser,vers=3.1.1,cruid=${toString localUid},uid=${toString localUid},gid=${toString localGid},forceuid,forcegid,noatime ://${address}/${share}"
+          # No uid/gid/forceuid/forcegid/file_mode/dir_mode overrides: `posix`
+          # makes the client show the server's real owner, group and mode bits,
+          # and `noperm` leaves access checks to the server.
+          share: "${share} -fstype=cifs,sec=krb5,vers=3.1.1,cruid=${toString localUid},posix,noperm,noatime ://${address}/${share}"
         )
         shares
         + "\n";
