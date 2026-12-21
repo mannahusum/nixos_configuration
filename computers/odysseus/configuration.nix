@@ -90,9 +90,10 @@
       serverHostkey = ../alexandria/extra-files/etc/ssh/ssh_host_ed25519_key.pub;
       remoteUser = "alexandria-backup";
       dataSets = ["rpool/home"];
-      # Odysseus normally lives on the 192.168.178 network and reaches
-      # alexandria over the router; allow both networks for the check.
-      networks = ["192.168.10.0/24" "192.168.178.0/24"];
+      # Only back up while Odysseus is on the 192.168.10 network. The
+      # 192.168.178 network reaches alexandria over the router, which competes
+      # with the bulk alexandria-to-ulpia forwarding and slows it down.
+      networks = ["192.168.10.0/24"];
     };
     # GNOME Desktop Sharing uses a real ACME certificate, registered into each
     # user's GNOME Remote Desktop data directory by ACME's postRun hook.
