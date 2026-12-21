@@ -145,6 +145,26 @@
       # idle locking there, while desktop machines keep it.
       swaylock = false;
     };
+    # Keep the logged-in user's Kerberos ticket renewed. krenew runs as a
+    # per-user systemd service; `%U` resolves to that user's uid, matching the
+    # deterministic FILE ccache used by SSSD and CIFS (`/tmp/krb5cc_<uid>`).
+    # `-K 240` checks every four hours, well inside the default 10-hour ticket
+    # lifetime, and `-i` keeps running if the cache temporarily goes away.
+    # Local users without a Kerberos ticket are skipped by the ExecCondition.
+    systemd.user.services.krenew = {
+      description = "Renew Kerberos ticket for the logged-in user";
+      wantedBy = ["default.target"];
+      after = ["network-online.target"];
+      environment.KRB5CCNAME = "FILE:/tmp/krb5cc_%U";
+      startLimitIntervalSec = 0;
+      startLimitBurst = 0;
+      serviceConfig = {
+        ExecCondition = "${pkgs.coreutils}/bin/test -r /tmp/krb5cc_%U";
+        ExecStart = "${pkgs.kstart}/bin/krenew -K 240 -i";
+        Restart = "on-failure";
+        RestartSec = "60s";
+      };
+    };
     services = {
       pcscd.enable = true;
       fwupd = {
