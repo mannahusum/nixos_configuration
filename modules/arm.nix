@@ -68,12 +68,12 @@ in {
         # copy audio without re-encoding, keep subtitles soft (never burned),
         # and make the first preferred subtitle the default. German is listed
         # first, so it wins when present.
-        handbreaksettings = "--audio-lang-list deu,eng,spa,fra,und --all-audio --aencoder copy --audio-fallback ac3 --subtitle-lang-list deu,eng,spa,fra,und --all-subtitles --subtitle-burned=none --subtitle-default=1";
+        handbreaksettings = "--audio-lang-list deu,eng,spa,fra,und,any --all-audio --aencoder copy --audio-fallback ac3 --subtitle-lang-list deu,eng,spa,fra,und,any --all-subtitles --subtitle-burned=none --subtitle-default=1";
       in {
         ALLOW_DUPLICATES = true;
         ARM_CHECK_UDF = false;
         ARM_NAME = cfg.name;
-        AUDIO_LANG_LIST = "deu,eng,spa,fra,und";
+        AUDIO_LANG_LIST = "deu,eng,spa,fra,und,any";
         AUTO_EJECT = true;
         COMPLETED_PATH = "${baseFolder}/completed/";
         DATE_FORMAT = "%Y-%m-%d %H:%M:%S";
@@ -95,9 +95,9 @@ in {
         MAXLENGTH = 99999;
         # Media will be put into movies/ and shows/ subdirectories
         METADATA_PROVIDER = "omdb";
-        # Skip DVD menu backgrounds and short filler tracks; real titles are
-        # usually longer than five minutes.
-        MINLENGTH = 300;
+        # Skip short DVD menu backgrounds but keep real trailers: a one-minute
+        # floor drops filler/menu loops and keeps trailers and short extras.
+        MINLENGTH = 60;
         NATIVE_LANGUAGE = "deu";
         NOTIFY_JOBID = false;
         NOTIFY_RIP = true;
@@ -106,7 +106,7 @@ in {
         RAW_PATH = "${baseFolder}/raw/";
         RIPMETHOD = "mkv";
         RIP_POSTER = true;
-        SUBTITLE_LANG_LIST = "deu,eng,spa,fra,und";
+        SUBTITLE_LANG_LIST = "deu,eng,spa,fra,und,any";
         # TODO: remove when config is final
         TRANSCODE_PATH = "${baseFolder}/transcode/";
         UMASK = "0o002";
