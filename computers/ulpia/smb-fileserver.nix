@@ -167,9 +167,20 @@ in {
     samba = {
       # Member-server Samba needs ADS support for `net ads join`; the stock
       # package builds with `--without-ads`, so enable LDAP/ADS here.
-      package = pkgs.samba4.override {
-        enableLDAP = true;
-      };
+      # `samba-tool computer generate-csr` imports cryptography
+      # unconditionally, but nixpkgs only adds it to samba's PYTHONPATH for
+      # domain-controller builds. Add it explicitly for the member server.
+      package =
+        (pkgs.samba4.override {
+          enableLDAP = true;
+        }).overrideAttrs (old: {
+          pythonPath =
+            old.pythonPath
+            ++ [
+              pkgs.python3Packages.cryptography
+              pkgs.python3Packages.cffi
+            ];
+        });
       openFirewall = true;
       enable = true;
       nmbd.enable = false;
