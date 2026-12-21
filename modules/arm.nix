@@ -64,11 +64,12 @@ in {
         NTFY_TOPIC = "ootu1ipiexodohphu6zoo7Aedeifooseayozoa3the4thar1zoh1vahKimohH8ee";
       };
       settings = let
-        handbreaksettings = "--subtitle-lang-list und --all-subtitles --subtitle scan -F --audio-lang-list und --all-audio --native-language deu --native-dub";
+        handbreaksettings = "--subtitle-lang-list deu,any --all-subtitles --subtitle-burned=none --subtitle-default=none --audio-lang-list deu,any --all-audio --aencoder copy --audio-fallback ac3";
       in {
         ALLOW_DUPLICATES = true;
         ARM_CHECK_UDF = false;
         ARM_NAME = cfg.name;
+        AUDIO_LANG_LIST = "deu,any";
         AUTO_EJECT = true;
         COMPLETED_PATH = "${baseFolder}/completed/";
         DATE_FORMAT = "%Y-%m-%d %H:%M:%S";
@@ -91,6 +92,7 @@ in {
         # Media will be put into movies/ and shows/ subdirectories
         METADATA_PROVIDER = "omdb";
         MINLENGTH = 120;
+        NATIVE_LANGUAGE = "deu";
         NOTIFY_JOBID = false;
         NOTIFY_RIP = true;
         NOTIFY_TRANSCODE = true;
@@ -98,6 +100,7 @@ in {
         RAW_PATH = "${baseFolder}/raw/";
         RIPMETHOD = "mkv";
         RIP_POSTER = true;
+        SUBTITLE_LANG_LIST = "deu,any";
         # TODO: remove when config is final
         TRANSCODE_PATH = "${baseFolder}/transcode/";
         UMASK = "0o002";
