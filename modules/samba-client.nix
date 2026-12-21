@@ -19,8 +19,14 @@ in {
   };
 
   config = lib.mkIf cfg.enable {
+    # Member hosts need ADS support for `net ads` (DNS registration); the stock
+    # package builds with `--without-ads`, so enable LDAP/ADS here. Keep it as
+    # the service package so callers can use `config.services.samba.package`.
+    services.samba.package = pkgs.samba4.override {
+      enableLDAP = true;
+    };
     environment.systemPackages = [
-      pkgs.samba
+      config.services.samba.package
       pkgs.cifs-utils
       pkgs.keyutils
     ];

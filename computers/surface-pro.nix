@@ -63,6 +63,8 @@
     systemd.tmpfiles.rules = [
       "d /media/alexandria 0755 root root -"
       "d /media/ulpia 0755 root root -"
+      # `net ads` needs Samba's private messaging socket directory.
+      "d /var/lib/samba/private/msg.sock 0700 root root -"
     ];
     services.autofs = {
       enable = true;
@@ -114,7 +116,28 @@
         name: server:
           lib.nameValuePair "auto.${name}" {text = autoMap server.address server.shares;}
       )
-      servers;
+      servers
+      // {
+        # NetworkManager runs dispatcher scripts on connection events. Start
+        # the AD DNS registration as soon as WiFi or WireGuard is up; the hourly
+        # timer retries if the matching DC is not reachable yet.
+        "NetworkManager/dispatcher.d/50-ad-dns-register" = {
+          mode = "0755";
+          text = ''
+            #!/bin/sh
+            case "$1" in
+              wlp1s0|wg0) ;;
+              *) exit 0 ;;
+            esac
+
+            case "$2" in
+              up|vpn-up)
+                exec ${pkgs.systemd}/bin/systemctl --no-block start ad-dns-register.service
+                ;;
+            esac
+          '';
+        };
+      };
     caembedded = {
       enable = true;
       sshKey = "/etc/ssh/ssh_host_ed25519_key";
@@ -207,6 +230,69 @@
       '';
     };
     systemd.timers.rdp-keytab-refresh = {
+      wantedBy = ["timers.target"];
+      timerConfig = {
+        OnCalendar = "hourly";
+        Persistent = true;
+      };
+    };
+    # Register this host's own DNS name in AD DNS, authenticated with the
+    # host machine account. The first registration makes that machine account
+    # the owner of the dnsNode and grants it full control, so later refreshes
+    # update its own record without Administrator credentials. The hourly timer
+    # is the safety net; the NetworkManager dispatcher triggers it as soon as a
+    # WiFi or WireGuard connection comes up.
+    systemd.services.ad-dns-register = {
+      description = "Register this host in AD DNS with its machine account";
+      serviceConfig.Type = "oneshot";
+      script = ''
+        set -eu
+        FQDN="${config.networking.fqdn}"
+        MACHINE="${lib.toUpper config.networking.hostName + "$"}"
+        STATE=/run/ad-dns-register
+        KT="$STATE/krb5.keytab"
+        CC="$STATE/krb5cc"
+        rm -rf "$STATE"
+        mkdir -p "$STATE"
+        chmod 0700 "$STATE"
+        # Only the real LAN addresses, so libvirt/docker bridges do not leak
+        # made-up records into AD DNS.
+        LAN_IPS="$(${pkgs.iproute2}/bin/ip -4 -o addr show \
+          | ${pkgs.gawk}/bin/awk '$4 ~ /^192\.168\.(178|10)\./ { sub(/\/.*/, "", $4); print $4 }' \
+          | tr '\n' ' ')"
+        if [ -z "$LAN_IPS" ]; then
+          echo "No 192.168.10.0/24 or 192.168.178.0/24 address is up"
+          exit 0
+        fi
+        ok=0
+        # Hostnames, not IPs: Kerberos needs ldap/<hostname> SPNs. The shared
+        # `extraHosts` pins these two DCs, so they resolve before DHCP DNS.
+        for dc in consul.windows.catbertsen.de archon.windows.catbertsen.de; do
+          # Refresh the machine keytab from a reachable DC, then get a machine
+          # ticket from it. adcli uses the existing keytab as its credentials.
+          ${pkgs.coreutils}/bin/install -m 0600 /etc/krb5.keytab "$KT"
+          if ! ${pkgs.coreutils}/bin/timeout 20 \
+               ${pkgs.adcli}/bin/adcli update -K "$KT" -S "$dc" \
+               >/dev/null 2>&1; then
+            continue
+          fi
+          if ! KRB5CCNAME="FILE:$CC" ${pkgs.krb5}/bin/kinit -k \
+               "$MACHINE@WINDOWS.CATBERTSEN.DE" \
+               >/dev/null 2>&1; then
+            continue
+          fi
+          if KRB5CCNAME="FILE:$CC" \
+             ${config.services.samba.package}/bin/net ads dns register \
+             -S "$dc" --force "$FQDN" $LAN_IPS; then
+            ok=1
+            break
+          fi
+        done
+        KRB5CCNAME="FILE:$CC" ${pkgs.krb5}/bin/kdestroy >/dev/null 2>&1 || true
+        test "$ok" = 1
+      '';
+    };
+    systemd.timers.ad-dns-register = {
       wantedBy = ["timers.target"];
       timerConfig = {
         OnCalendar = "hourly";
