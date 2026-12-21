@@ -110,10 +110,13 @@ in {
       sanoid = {
         enable = true;
         templates.production = {
-          yearly = 1;
+          # Keep enough history to bridge outages of up to six months. Daily
+          # snapshots are short-lived, monthly snapshots cover the outage window,
+          # and two yearly snapshots leave an older state available as well.
+          yearly = 2;
           monthly = 6;
           hourly = 12;
-          daily = 16;
+          daily = 7;
           autosnap = true;
           autoprune = true;
           script_timeout = 0; # infinite
@@ -135,10 +138,9 @@ in {
         {
           enable = true;
           sshKey = config.sops.secrets."syncoid/private".path;
-          # Snapshots are created by sanoid; let syncoid use those existing
-          # snapshots as the common incremental base instead of creating and
-          # pruning its own syncoid_* sync snapshots.
-          commonArgs = ["--no-sync-snap"];
+          # Let syncoid create and rotate its own syncoid_* sync snapshots.
+          # Those snapshots survive sanoid pruning on both sides and always give
+          # the next run a common incremental base, even after a long outage.
           commands =
             lib.lists.foldl (
               left: right:
