@@ -91,12 +91,15 @@ in {
         adoptopenjdk-icedtea-web
       ]
       ++ lib.optionals cfg.desktop [
+        ffmpeg
+        mediathekview
         pandoc
         pdftk
         qrcode
         snapshot-explorer
         texliveFull
         tk-8_6
+        vlc
         zathura
       ];
   };
