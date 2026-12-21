@@ -173,12 +173,56 @@
     };
     # GNOME Desktop Sharing (RDP/VNC through gnome-remote-desktop).
     services.gnome.gnome-remote-desktop.enable = true;
-    # Turn the RDP backend on for the logged-in desktop users. Credentials
-    # still have to be set once in GNOME Settings -> Sharing.
+    # Group for the shared TERMSRV keytab: both desktop users may read it.
+    users.groups.rdphelped.members = ["christian" "marianne"];
+    # Export the host keytab with the TERMSRV service principal hourly, like
+    # the file-server keytabs do. adcli reads the existing machine keytab and
+    # regenerates it from the AD computer object; this keeps the TERMSRV entry
+    # current even when Samba rotates the machine account password.
+    systemd.services.rdp-keytab-refresh = {
+      description = "Export the TERMSRV keytab for GNOME Remote Desktop";
+      wants = ["network-online.target"];
+      after = ["network-online.target"];
+      serviceConfig.Type = "oneshot";
+      script = ''
+        set -eu
+        KT=/etc/krb5.rdp.keytab
+        TMP="$KT.new"
+        rm -f "$TMP"
+        ok=0
+        for dc in consul archon; do
+          # adcli authenticates with the machine account from the existing
+          # keytab, so no Administrator secret is needed on the desktop hosts.
+          install -m 0600 -o root -g root /etc/krb5.keytab "$TMP"
+          if ${pkgs.adcli}/bin/adcli update -K "$TMP" \
+               -S "$dc.windows.catbertsen.de" >/dev/null 2>&1; then
+            ok=1
+            break
+          fi
+        done
+        test "$ok" = 1
+        ${pkgs.coreutils}/bin/chown root:rdphelped "$TMP"
+        ${pkgs.coreutils}/bin/chmod 0640 "$TMP"
+        ${pkgs.coreutils}/bin/mv -f "$TMP" "$KT"
+      '';
+    };
+    systemd.timers.rdp-keytab-refresh = {
+      wantedBy = ["timers.target"];
+      timerConfig = {
+        OnCalendar = "hourly";
+        Persistent = true;
+      };
+    };
+    # Turn the RDP backend on for the logged-in desktop users, use Kerberos
+    # against the shared TERMSRV keytab, and keep credentials as a fallback.
     programs.dconf.profiles.user.databases = lib.mkAfter [
       {
         settings."org/gnome/desktop/remote-desktop/rdp" = {
           enable = true;
+          "kerberos-keytab" = "/etc/krb5.rdp.keytab";
+          # GSettings flags are stored as a string array, so this must be a
+          # Nix list (GVariant `as`), not a single string.
+          "auth-methods" = ["kerberos" "credentials"];
         };
       }
     ];
