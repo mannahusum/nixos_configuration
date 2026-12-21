@@ -24,6 +24,7 @@
     ./gnome-remote-desktop-tls.nix
     ./home-snapshots.nix
     ./jviewer.nix
+    ./muttihelfen.nix
     ./neovim.nix
     ./opencode.nix
     ./packages.nix
@@ -53,6 +54,7 @@
       enable = true;
     };
     jviewer.enable = true;
+    muttihelfen.enable = true;
     neovim = {
       inherit desktop;
       enable = true;

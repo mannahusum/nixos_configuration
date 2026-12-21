@@ -366,6 +366,11 @@
       surface-control
       wimlib
       sbctl
+      # RDP clients for helping other users' GNOME Desktop Sharing.
+      # freerdp ships xfreerdp (X11/XWayland), sdl-freerdp (recommended on
+      # Wayland) and the unmaintained wlfreerdp.
+      freerdp
+      remmina
     ];
     system.stateVersion = "25.11";
   };
