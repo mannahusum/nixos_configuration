@@ -1,5 +1,14 @@
 final: prev: {
   disktype = final.callPackage ./disktype.nix {};
+
+  # GNOME Settings only shows System → Remote Desktop when the system-level
+  # gnome-remote-desktop.service is enabled/disabled/static/masked. NixOS
+  # installs it as a symlink into the store, so systemd reports "linked" and
+  # GNOME Settings hides the panel. Treat "linked" as enabled.
+  gnome-control-center = prev.gnome-control-center.overrideAttrs (old: {
+    patches = (old.patches or []) ++ [./gnome-control-center-linked-unit-state.patch];
+  });
+
   snapshot-explorer = final.callPackage ./snapshot-explorer.nix {};
   # Java AWT cannot reparent XWayland windows under Wayland compositors.
   filebot = prev.symlinkJoin {

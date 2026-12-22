@@ -1,0 +1,16 @@
+diff --git a/panels/system/cc-systemd-service.c b/panels/system/cc-systemd-service.c
+index 8e0d9c8..5d1f7a3 100644
+--- a/panels/system/cc-systemd-service.c
++++ b/panels/system/cc-systemd-service.c
+@@ -56,4 +56,10 @@
+     if (g_strcmp0 (state, "masked") == 0)
+         return CC_SERVICE_STATE_MASKED;
++    /* NixOS installs package units as symlinks into the store; systemd
++     * reports such units as "linked"/"linked-runtime". Treat them as enabled
++     * so the Settings panel is shown. */
++    if (g_strcmp0 (state, "linked") == 0 ||
++        g_strcmp0 (state, "linked-runtime") == 0)
++        return CC_SERVICE_STATE_ENABLED;
+ 
+     return CC_SERVICE_STATE_NOT_FOUND;
+ }
