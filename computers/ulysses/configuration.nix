@@ -42,6 +42,11 @@
           for user in ${lib.escapeShellArgs config.causers.users}; do
             home=$(${getent} passwd "$user" | ${coreutils}/bin/cut -d: -f6)
             group=$(${coreutils}/bin/id -g "$user")
+            # Create the parents as the user too. If they are missing,
+            # `install -d` would create them as root, which later breaks the
+            # user's keyring and other XDG data under ~/.local/share.
+            ${coreutils}/bin/install -d -m 755 -o "$user" -g "$group" \
+              "$home/.local" "$home/.local/share"
             dir="$home/.local/share/gnome-remote-desktop"
             ${coreutils}/bin/install -d -m 700 -o "$user" -g "$group" "$dir"
             ${coreutils}/bin/install -m 644 -o "$user" -g "$group" cert.pem "$dir/tls.crt"
