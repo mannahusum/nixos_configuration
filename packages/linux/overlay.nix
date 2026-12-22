@@ -11,12 +11,17 @@ final: prev: {
 
   snapshot-explorer = final.callPackage ./snapshot-explorer.nix {};
   # Java AWT cannot reparent XWayland windows under Wayland compositors.
+  # Its GTK file dialog also needs GTK3's GSettings schema on XDG_DATA_DIRS;
+  # without it, org.gtk.Settings.FileChooser is missing and the Java process
+  # aborts while opening the "Select Files" dialog.
   filebot = prev.symlinkJoin {
     name = "filebot";
     paths = [prev.filebot];
-    nativeBuildInputs = [prev.makeWrapper];
+    nativeBuildInputs = [prev.makeWrapper prev.gtk3];
     postBuild = ''
-      wrapProgram $out/bin/filebot --set _JAVA_AWT_WM_NONREPARENTING 1
+      wrapProgram $out/bin/filebot \
+        --set _JAVA_AWT_WM_NONREPARENTING 1 \
+        --prefix XDG_DATA_DIRS : "${prev.gtk3}/share/gsettings-schemas/${prev.gtk3.name}"
     '';
   };
 
