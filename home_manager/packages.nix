@@ -78,6 +78,7 @@ in {
         xmlstarlet
         xauth
         yarn
+        yt-dlp
         yubikey-manager
       ]
       ++ lib.optionals stdenv.hostPlatform.isLinux [
