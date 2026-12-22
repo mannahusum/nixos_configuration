@@ -77,6 +77,18 @@
       GSSAPICleanupCredentials = true;
     };
     security.pam.services.sshd.makeHomeDir = true;
+    # su/sudo trial for odysseus only (see ~/.opencode/plan/su-sudo-ssh-agent.md):
+    # su authenticates root's password only; sudo requires Christian's
+    # forwarded SSH agent to offer a key in the root-owned authorized_keys file.
+    security.pam.services.su.rules.auth.sss.enable = lib.mkForce false;
+    security.pam.rssh.enable = true;
+    security.pam.rssh.settings.auth_key_file = "/etc/ssh/authorized_keys.d/christian";
+    security.pam.services.sudo.rssh = true;
+    security.pam.services.sudo.rules.auth.unix.enable = lib.mkForce false;
+    security.pam.services.sudo.rules.auth.sss.enable = lib.mkForce false;
+    # NOPASSWD would bypass PAM; make sudo run PAM and never cache a success.
+    security.sudo.wheelNeedsPassword = lib.mkForce true;
+    security.sudo.extraConfig = lib.mkAfter "Defaults timestamp_timeout=0";
     # Resolve unqualified names through SSSD first so a plain `christian`
     # login becomes the AD identity even though a local passwd entry exists.
     # `files` remains the fallback for all local system accounts.
