@@ -50,7 +50,9 @@ in {
         default_realm = lib.strings.toUpper adDomain;
         dns_lookup_realm = "false";
         dns_lookup_kdc = "true";
-        dns_canonicalize_hostname = "true";
+        # Keep HTTP service tickets for the public names, not their CNAME
+        # targets (keycloak.catbertsen.de -> hydra.catbertsen.de).
+        dns_canonicalize_hostname = "false";
         rdns = "true";
       };
       realms."${lib.strings.toUpper adDomain}" = {
@@ -61,6 +63,10 @@ in {
       };
       "domain_realm" = {
         "${adNetbiosName}" = lib.strings.toUpper adDomain;
+        # Public browser names below catbertsen.de live in the AD realm.
+        ".catbertsen.de" = lib.strings.toUpper adDomain;
+        "catbertsen.de" = lib.strings.toUpper adDomain;
+        "keycloak.catbertsen.de" = lib.strings.toUpper adDomain;
       };
     };
   };

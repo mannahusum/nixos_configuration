@@ -90,7 +90,10 @@
         + "\n";
       servers = {
         alexandria = {
-          address = "192.168.10.251";
+          # Use the FQDN rather than the IP: with dns_canonicalize_hostname=false
+          # the kernel CIFS upcall requests cifs/<server-name>; an IP would ask
+          # for cifs/192.168.10.251, while the ticket is for the FQDN.
+          address = "alexandria.windows.catbertsen.de";
           shares = [
             "audio"
             "homes"
@@ -101,7 +104,8 @@
           ];
         };
         ulpia = {
-          address = "192.168.178.251";
+          # Same as alexandria: the CIFS service ticket is cifs/<FQDN>.
+          address = "ulpia.windows.catbertsen.de";
           shares = [
             "audio"
             "homes"

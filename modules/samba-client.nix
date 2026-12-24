@@ -50,6 +50,16 @@ in {
     # option is ignored and silently falls back to a KCM cache.
     services.sssd.settings."domain/windows.catbertsen.de".krb5_ccname_template = lib.mkForce "FILE:/tmp/krb5cc_%U";
     security.krb5.settings.libdefaults.default_ccache_name = lib.mkForce "FILE:/tmp/krb5cc_%{uid}";
+    # Browsers on domain members use the system GSSAPI ticket cache. Do not
+    # canonicalize host names: keycloak.catbertsen.de is a CNAME to hydra, so
+    # reverse lookup would request HTTP/hydra instead of
+    # HTTP/keycloak.catbertsen.de and Keycloak would reject the ticket.
+    security.krb5.settings.libdefaults.dns_canonicalize_hostname = lib.mkForce "false";
+    security.krb5.settings.domain_realm = {
+      ".catbertsen.de" = "WINDOWS.CATBERTSEN.DE";
+      "catbertsen.de" = "WINDOWS.CATBERTSEN.DE";
+      "keycloak.catbertsen.de" = "WINDOWS.CATBERTSEN.DE";
+    };
     # SSSD handles Kerberos itself; pam-krb5 additionally overwrites
     # KRB5CCNAME with a KCM cache during login.
     security.pam.krb5.enable = lib.mkForce false;
