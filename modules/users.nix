@@ -160,6 +160,13 @@ in {
           mutableUsers = true;
         };
 
+        # eSCL/WSD scanners (e.g. Canon MF660C) are discovered by sane-airscan.
+        # sane-backends alone does not register that backend in SANE's config.
+        hardware.sane = {
+          enable = true;
+          extraBackends = [pkgs.sane-airscan];
+        };
+
         home-manager.users =
           (lib.optionalAttrs (builtins.elem "christian" cfg.users) {
             christian = lib.mkMerge [
@@ -201,6 +208,7 @@ in {
                     nautilus
                     neovide
                     sane-backends
+                    sane-airscan
                     snapshot-explorer
                     thunderbird
                     weasis

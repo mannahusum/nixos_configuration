@@ -268,6 +268,7 @@ in {
           papers
           imagemagick
           sane-backends
+          sane-airscan
           gnomeExtensions.dash-to-panel
           gnomeExtensions.desktop-icons-ng-ding
           # gnomeExtensions.topiconsfix
