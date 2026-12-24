@@ -1,10 +1,12 @@
 {
   config,
   lib,
+  pkgs,
   ...
 }:
 with lib; let
   cfg = config.caAdDcContainer;
+  certName = baseNameOf cfg.certDir;
 in {
   options.caAdDcContainer = {
     enable = mkEnableOption "a declarative Active Directory domain controller container";
@@ -80,6 +82,44 @@ in {
           tlsCertDir = cfg.certDir;
         };
         system.stateVersion = cfg.stateVersion;
+      };
+    };
+
+    # On boot the container can otherwise start before acme has issued the TLS
+    # files, and Samba then fails permanently. Wait for the certificate, enforce
+    # the private-key permissions, and start the container only after that.
+    systemd.services = {
+      "ad-dc-tls-${cfg.name}" = {
+        description = "Prepare TLS files for the AD DC container ${cfg.name}";
+        wantedBy = ["multi-user.target"];
+        wants = ["acme-${certName}.service"];
+        after = ["acme-${certName}.service"];
+        serviceConfig = {
+          Type = "oneshot";
+          RemainAfterExit = true;
+        };
+        path = [pkgs.coreutils];
+        script = ''
+          set -eu
+          dir="${cfg.certDir}"
+          i=0
+          while [ "$i" -lt 120 ]; do
+            if [ -s "$dir/key.pem" ] && [ -s "$dir/cert.pem" ]; then
+              break
+            fi
+            i=$((i + 1))
+            sleep 1
+          done
+          if [ ! -s "$dir/key.pem" ] || [ ! -s "$dir/cert.pem" ]; then
+            echo "missing TLS files in $dir" >&2
+            exit 1
+          fi
+          install -o root -g root -m 600 "$dir/key.pem" "$dir/key4root.pem"
+        '';
+      };
+      "container@${cfg.name}" = {
+        wants = ["ad-dc-tls-${cfg.name}.service"];
+        after = ["ad-dc-tls-${cfg.name}.service"];
       };
     };
   };
