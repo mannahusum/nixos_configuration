@@ -17,6 +17,7 @@
     sops-nix.nixosModules.sops
     ./sops.nix
     ./wireguard.nix
+    ./keycloak.nix
     ../shared-config-combined.nix
     ../../modules
   ];
@@ -83,6 +84,7 @@
       enable = true;
       domain = "gitea.catbertsen.de";
     };
+    hydraKeycloak.enable = true;
     canginx.enable = true;
     capixiecore.enable = true;
     capostfix = {
@@ -179,6 +181,13 @@
           # Hydra is on the archon network; archon is primary, consul backup.
           kdc = ["192.168.10.252" "192.168.178.252"];
           admin_server = "192.168.10.252";
+        };
+        domain_realm = {
+          # Keycloak's HTTP service principal lives in the AD realm, while the
+          # public web name is a CNAME below catbertsen.de.
+          ".catbertsen.de" = "WINDOWS.CATBERTSEN.DE";
+          "catbertsen.de" = "WINDOWS.CATBERTSEN.DE";
+          "keycloak.catbertsen.de" = "WINDOWS.CATBERTSEN.DE";
         };
       };
     };

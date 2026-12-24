@@ -47,6 +47,27 @@
         group = "root";
         mode = "0400";
       };
+      "keycloak/db_password" = {
+        owner = "root";
+        group = "root";
+        mode = "0400";
+      };
+      "keycloak/admin_password" = {
+        owner = "root";
+        group = "root";
+        mode = "0400";
+      };
+      "keycloak/ad_password" = {
+        owner = "root";
+        group = "root";
+        mode = "0400";
+      };
+      "keycloak/keytab" = {
+        owner = "root";
+        group = "root";
+        mode = "0400";
+        restartUnits = ["keycloak.service"];
+      };
     };
     templates."route53Credentials" = {
       content = ''
