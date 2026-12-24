@@ -1,4 +1,4 @@
-{config, pkgs, ...}: {
+{config, lib, pkgs, ...}: {
   # noez Premium VPN in Frankfurt: dedicated public IPv4 5.230.80.185.
   # The private and preshared keys live in hydra/secrets.yaml.
   systemd.network = {
@@ -36,6 +36,13 @@
           Table = 100;
           Priority = 1000;
         }
+        {
+          # Route only IPv4 traffic emitted by r53-ddns through the VPN.
+          # IPv6 traffic keeps the normal FritzBox default route.
+          User = "r53-ddns";
+          Table = 100;
+          Priority = 900;
+        }
       ];
       routes = [
         {
@@ -64,5 +71,20 @@
       RemainAfterExit = true;
       ExecStart = "${pkgs.iproute2}/bin/ip route replace 5.230.80.185/32 via 192.168.10.1 dev enp2s0 metric 50";
     };
+  };
+
+  # systemd-networkd needs a resolvable UID for the r53-ddns policy rule.
+  # DynamicUser would not be present at networkd's rule parsing time.
+  users.users.r53-ddns = {
+    isSystemUser = true;
+    uid = 930;
+    group = "r53-ddns";
+  };
+  users.groups.r53-ddns = {
+    gid = 930;
+  };
+  systemd.services.r53-ddns.serviceConfig = {
+    DynamicUser = lib.mkForce false;
+    User = "r53-ddns";
   };
 }
