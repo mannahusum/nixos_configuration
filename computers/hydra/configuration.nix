@@ -16,6 +16,7 @@
     (modulesPath + "/profiles/base.nix")
     sops-nix.nixosModules.sops
     ./sops.nix
+    ./wireguard.nix
     ../shared-config-combined.nix
     ../../modules
   ];
@@ -45,7 +46,7 @@
         "net.ipv4.conf.default.rp_filter" = 2;
         "net.ipv6.ip_nonlocal_bind" = true;
       };
-      kernelModules = ["ip6-gre" "kvm-amd"];
+      kernelModules = ["kvm-amd"];
       extraModulePackages = [];
     };
 
@@ -223,88 +224,6 @@
     };
     security.pam.services.sshd.makeHomeDir = true;
 
-    systemd.network = {
-      # 2. Define the GRE Tunnel Device
-      netdevs."05-noez0" = {
-        netdevConfig = {
-          Name = "noez0";
-          Kind = "ip6gre";
-          MTUBytes = 1400;
-        };
-        tunnelConfig = {
-          Local = "2a02:8071:3183:f120:da5e:d3ff:fe04:9d91"; # Your host's native public IP
-          Remote = "2a00:12d8:7003::3"; # noez GRE server IP (e.g., 185.x.x.x)
-          # 1. Match the exact TTL from the noez Debian guide
-          TTL = 255;
-
-          # 2. Force systemd to stop appending IPv6 Extension Headers (DSTOPT)
-          # This mimics the behavior of a raw 'ip tunnel add' command on Debian
-          EncapsulationLimit = "none";
-        };
-      };
-
-      # 3. Configure the GRE Interface & Policy Routing
-      networks = {
-        "10-enp2s0" = {
-          matchConfig.Name = "enp2s0";
-
-          # This forces systemd-networkd to instantiate the virtual link
-          # on top of enp2s0 as soon as the physical link is ready
-          # tunnel = [ "noez0" ];
-
-          # Explicitly turn DHCP back on for your main server's IP address allocation
-          networkConfig = {
-            DHCP = "yes";
-            IPv6AcceptRA = true; # Force the kernel to accept the ISP's IPv6 gateway
-            MulticastDNS = "resolve"; # Match the shared canetworking mDNS setting
-          };
-
-          address = [
-            "2a02:8071:3183:f120:da5e:d3ff:fe04:9d91/64"
-          ];
-
-          # # Optional but highly recommended: Ensure your default route stays on your
-          # # physical card and isn't overriden by any rogue DHCP rules from the tunnel
-          # dhcpV4Config = {
-          #   RouteMetric = 10;
-          # };
-          # dhcpV6Config = {
-          #   RouteMetric = 10;
-          # };
-        };
-        "40-noez0" = {
-          matchConfig.Name = "noez0";
-
-          # Assign BOTH IPs to the interface
-          address = [
-            "172.16.30.2/30" # e.g., 10.0.0.2/30 (The communication IP)
-            "5.230.122.171/32" # Your usable public FlexIP
-          ];
-
-          # Policy Rule: If a packet originates from your public FlexIP,
-          # look up Routing Table 100 instead of the main system routing table.
-          routingPolicyRules = [
-            {
-              From = "5.230.122.171";
-              Table = 100;
-              Priority = 1000;
-            }
-          ];
-
-          # Table 100 Route: Send all traffic in this table through the internal noez gateway
-          routes = [
-            {
-              Destination = "172.16.30.0/30";
-              Scope = "link";
-            }
-            {
-              Gateway = "172.16.30.1"; # The gateway of your internal subnet
-              Table = 100;
-            }
-          ];
-        };
-      };
-    };
 
     hardware = {
       cpu.amd.updateMicrocode = nixpkgs.lib.mkDefault config.hardware.enableRedistributableFirmware;

@@ -62,6 +62,9 @@ in {
             PROTOCOL = "http+unix";
             ROOT_URL = "https://${cfg.domain}/";
             HTTP_ADDR = "/run/gitea/gitea.sock";
+            # noez's public IPv4 reserves external port 22, so SSH clone URLs
+            # use the forwarded 2222/tcp -> hydra sshd 22/tcp mapping.
+            SSH_PORT = 2222;
           };
         };
         database = {

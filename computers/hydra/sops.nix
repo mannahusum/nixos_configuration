@@ -32,6 +32,16 @@
       "xandikos/hashed" = {};
       "mailserver/user" = {};
       "mailserver/token" = {};
+      "wireguard/noez/private" = {
+        owner = "root";
+        group = "systemd-network";
+        mode = "0640";
+      };
+      "wireguard/noez/preshared" = {
+        owner = "root";
+        group = "systemd-network";
+        mode = "0640";
+      };
       "windows/administrator" = {
         owner = "root";
         group = "root";
