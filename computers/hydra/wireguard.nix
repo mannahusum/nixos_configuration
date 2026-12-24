@@ -28,15 +28,25 @@
         "10.66.66.2/32"
         "fd42:42:42::2/128"
       ];
+      # Keep the normal IPv4 default route on 192.168.10.1. Only replies and
+      # new traffic sourced from the tunnel address use table 100.
+      routingPolicyRules = [
+        {
+          From = "10.66.66.2";
+          Table = 100;
+          Priority = 1000;
+        }
+      ];
       routes = [
         {
           Destination = "10.66.66.1/32";
           Scope = "link";
+          Table = 100;
         }
         {
           Destination = "0.0.0.0/0";
           Gateway = "10.66.66.1";
-          Metric = 100;
+          Table = 100;
         }
       ];
     };
