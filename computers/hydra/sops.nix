@@ -68,6 +68,11 @@
         mode = "0400";
         restartUnits = ["keycloak.service"];
       };
+      "paperless/admin_password" = {
+        owner = "root";
+        group = "root";
+        mode = "0400";
+      };
     };
     templates."route53Credentials" = {
       content = ''

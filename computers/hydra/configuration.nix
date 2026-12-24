@@ -18,6 +18,7 @@
     ./sops.nix
     ./wireguard.nix
     ./keycloak.nix
+    ./paperless.nix
     ../shared-config-combined.nix
     ../../modules
   ];
@@ -85,6 +86,7 @@
       domain = "gitea.catbertsen.de";
     };
     hydraKeycloak.enable = true;
+    hydraPaperless.enable = true;
     canginx.enable = true;
     capixiecore.enable = true;
     capostfix = {
@@ -104,7 +106,7 @@
       serverAddress = "alexandria.windows.catbertsen.de";
       serverHostkey = ../alexandria/extra-files/etc/ssh/ssh_host_ed25519_key.pub;
       remoteUser = "alexandria-backup";
-      dataSets = ["rpool/home"];
+      dataSets = ["rpool/home" "rpool/services"];
     };
     causers.enable = true;
     caxandikos = {
@@ -113,6 +115,27 @@
       passwordfile = config.sops.templates."xandikosBasicAuth".path;
     };
 
+    # Service data lives on rpool/services and is mounted at the usual
+    # application paths (see paperless.nix). Keep the datasets in disko so a
+    # reinstall recreates them.
+    disko.devices.zpool.rpool.datasets = {
+      services = {
+        type = "zfs_fs";
+        options.mountpoint = "none";
+      };
+      "services/paperless" = {
+        type = "zfs_fs";
+        options.mountpoint = "none";
+      };
+      "services/paperless/dataDir" = {
+        type = "zfs_fs";
+        options.mountpoint = "legacy";
+      };
+      "services/paperless/database" = {
+        type = "zfs_fs";
+        options.mountpoint = "legacy";
+      };
+    };
     cadrives = {
       enable = true;
       boot = null;

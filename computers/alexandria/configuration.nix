@@ -93,6 +93,8 @@
         "tank/backup/odysseus/rpool/home"
         # The received hydra home is synced further to ulpia.
         "tank/backup/hydra/rpool/home"
+        # The received hydra service data (Paperless) is forwarded to ulpia.
+        "tank/backup/hydra/rpool/services"
       ];
     };
     cabackupserver = {

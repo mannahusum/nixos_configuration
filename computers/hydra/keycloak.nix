@@ -124,6 +124,16 @@ in {
         "$kcadm" update --config "$kconfig" "authentication/flows/browser/executions" \
           -r catbertsen \
           -b "{\"id\":\"$exec_id\",\"requirement\":\"ALTERNATIVE\"}"
+
+        # Christian is federated from AD on first login. Give him full realm
+        # administration rights for the catbertsen realm admin console.
+        if "$kcadm" get users --config "$kconfig" -r catbertsen \
+          -q username=christian >/dev/null; then
+          "$kcadm" add-roles --config "$kconfig" -r catbertsen \
+            --uusername christian \
+            --cclientid realm-management \
+            --rolename realm-admin
+        fi
       '';
     };
 

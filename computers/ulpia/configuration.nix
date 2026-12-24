@@ -132,6 +132,8 @@
         "tank/backup/alexandria/tank/backup/odysseus/rpool"
         # Receiving side for hydra backups forwarded by alexandria.
         "tank/backup/alexandria/tank/backup/hydra/rpool"
+        # Hydra service data, including Paperless's database and dataDir.
+        "tank/backup/alexandria/tank/backup/hydra/rpool/services"
         # Receiving side for ulysses backups (ulpia-backup@ulpia:tank/backup/ulysses).
         "tank/backup/ulysses/rpool"
       ];
