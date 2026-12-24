@@ -122,6 +122,13 @@
         "tank/backup/ulysses/rpool/home"
       ];
     };
+    # The hydra backups arrive here through alexandria; apply the same
+    # production retention template as the source so PostgreSQL and home
+    # snapshots do not accumulate without pruning.
+    services.sanoid.datasets."tank/backup/alexandria/tank/backup/hydra/rpool" = {
+      use_template = ["production"];
+      recursive = true;
+    };
     cabackupserver = {
       enable = true;
       username = "ulpia-backup";
