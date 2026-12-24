@@ -73,6 +73,14 @@
         group = "root";
         mode = "0400";
       };
+      # Shared secret between the Keycloak Paperless client and Paperless's
+      # allauth OpenID Connect provider. Keycloak's postStart reads it.
+      "paperless/oidc_client_secret" = {
+        owner = "keycloak";
+        group = "keycloak";
+        mode = "0400";
+        restartUnits = ["keycloak.service"];
+      };
     };
     templates."route53Credentials" = {
       content = ''

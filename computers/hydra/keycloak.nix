@@ -134,6 +134,43 @@ in {
             --cclientid realm-management \
             --rolename realm-admin
         fi
+
+        # Paperless logs in through this realm via OpenID Connect. The client
+        # is created idempotently because the realm already exists in the
+        # database, so realm import alone would not add it.
+        oidc_secret="$(cat "${config.sops.secrets."paperless/oidc_client_secret".path}")"
+        oidc_client_json="$("${pkgs.jq}/bin/jq" -n --arg secret "$oidc_secret" '
+          {
+            clientId: "paperless",
+            name: "Paperless-ngx",
+            description: "Paperless-ngx OpenID Connect login",
+            enabled: true,
+            protocol: "openid-connect",
+            publicClient: false,
+            clientAuthenticatorType: "client-secret",
+            secret: $secret,
+            standardFlowEnabled: true,
+            implicitFlowEnabled: false,
+            directAccessGrantsEnabled: false,
+            serviceAccountsEnabled: false,
+            redirectUris: ["https://paperless.catbertsen.de/accounts/oidc/keycloak/login/callback/"],
+            webOrigins: ["https://paperless.catbertsen.de"],
+            rootUrl: "https://paperless.catbertsen.de/",
+            baseUrl: "/",
+            attributes: {
+              "pkce.code.challenge.method": "S256"
+            }
+          }')"
+        oidc_client_id="$("$kcadm" get clients --config "$kconfig" -r catbertsen \
+          --format json | ${pkgs.jq}/bin/jq -r \
+          '.[] | select(.clientId == "paperless") | .id')"
+        if [ -n "$oidc_client_id" ]; then
+          "$kcadm" update "clients/$oidc_client_id" --config "$kconfig" \
+            -r catbertsen -b "$oidc_client_json"
+        else
+          "$kcadm" create clients --config "$kconfig" -r catbertsen \
+            -b "$oidc_client_json"
+        fi
       '';
     };
 
