@@ -62,8 +62,8 @@
       export XKB_DEFAULT_OPTIONS=",,"
     '';
 
-    # Harvey is an AD member: pin the DCs explicitly because the WiFi DNS
-    # does not route the AD zone.
+    # Harvey is an AD member. The shared networking module pins archon/consul
+    # in /etc/hosts because the WiFi DNS does not route the AD zone.
     casmbclient.enable = true;
     environment.systemPackages = with pkgs; [
       adcli
@@ -115,7 +115,6 @@
       hostId = "81f167bf";
       hostName = "harvey";
       domain = "windows.catbertsen.de";
-      extraHosts = "192.168.10.252 archon.windows.catbertsen.de archon 192.168.178.252 consul.windows.catbertsen.de consul";
     };
   };
 }

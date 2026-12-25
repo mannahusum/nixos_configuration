@@ -67,6 +67,19 @@ in {
       '';
     };
 
+    # NixOS puts nss-resolve before /etc/hosts with [!UNAVAIL=return]. When
+    # WiFi is down, systemd-resolved reports UNAVAIL and that "return" stops
+    # the lookup, so the static AD DC entries in /etc/hosts never get used and
+    # SSSD cannot resolve archon/consul. Keep files first: local names must
+    # work even when the uplink DNS is unreachable.
+    system.nssDatabases.hosts = lib.mkForce [
+      "files"
+      "mymachines"
+      "resolve [!UNAVAIL=return]"
+      "myhostname"
+      "dns"
+    ];
+
     # systemd-resolved resolves mDNS on a link only when both the global
     # setting above and the per-link setting are on. networkd's stock DHCP
     # network files leave the per-link flag off; enable it for the DHCP links

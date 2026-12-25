@@ -63,6 +63,11 @@ in {
     # SSSD handles Kerberos itself; pam-krb5 additionally overwrites
     # KRB5CCNAME with a KCM cache during login.
     security.pam.krb5.enable = lib.mkForce false;
+    # Try AD authentication first so a successful login creates Christian's
+    # Kerberos ticket. pam_unix remains a `sufficient` fallback, so a local
+    # password still logs in when the domain or a DC is unreachable.
+    security.pam.services.login.rules.auth.sss.order =
+      config.security.pam.services.login.rules.auth.unix.order - 100;
     # Do not start SSSD's KCM service; the CIFS/Heimdal clients need a FILE
     # ccache, and KCM tickets survive reboots and get reused by SSSD.
     services.sssd.kcm = lib.mkForce false;

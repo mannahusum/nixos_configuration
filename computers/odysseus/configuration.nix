@@ -144,9 +144,9 @@
       hostId = "31c099d4";
       hostName = "odysseus";
       domain = "windows.catbertsen.de";
-      # Odysseus' WiFi DNS does not route the AD zone; pin the DC so SSSD
-      # can canonicalize it for GSSAPI.
-      extraHosts = "192.168.10.252 archon.windows.catbertsen.de archon 192.168.178.252 consul.windows.catbertsen.de consul";
+      # Odysseus' WiFi DNS does not route the AD zone; the shared networking
+      # module pins archon/consul in /etc/hosts so SSSD can canonicalize them
+      # for GSSAPI.
     };
   };
 }

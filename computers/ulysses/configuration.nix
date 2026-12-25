@@ -90,8 +90,8 @@
       hostId = "a2d79e48";
       hostName = "ulysses";
       domain = "windows.catbertsen.de";
-      # The WiFi DNS does not route the AD zone; pin the DC for GSSAPI.
-      extraHosts = "192.168.10.252 archon.windows.catbertsen.de archon 192.168.178.252 consul.windows.catbertsen.de consul";
+      # The WiFi DNS does not route the AD zone; the shared networking module
+      # pins archon/consul in /etc/hosts for GSSAPI.
     };
 
     environment.systemPackages = with pkgs; [
@@ -175,8 +175,7 @@
         };
         # Prefer AD/SSSD for authentication so mom gets a Kerberos ticket;
         # fall back to the local shadow entry when the domain is unreachable.
-        auth.sss.order =
-          config.security.pam.services.login.rules.auth.unix.order - 100;
+        # The order is set centrally in samba-client.nix.
       };
     };
     # No password auth over SSH: use an existing Kerberos ticket (SSO). The
