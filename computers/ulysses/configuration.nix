@@ -57,6 +57,14 @@
     };
     caprinters.defaultPrinter = "Canon_MF660C_Series_UFR_II";
 
+    # Keep this host's public DNS record current. Route 53 credentials are
+    # usable from any fleet host, so the machine that owns the LAN address
+    # updates its own A record instead of running a updater on the DCs.
+    caroute53dns = {
+      enable = true;
+      environmentFile = config.sops.templates."route53WindowsCatbertsenCredentials".path;
+    };
+
     # GNOME's Document Scanner / simple-scan uses libsane. Keep only sane-airscan
     # as the scanner source on ulysses: disable the eSCL backend, the Canon BJNP
     # pixma backend, the network backend and the webcam V4L backend, so the
