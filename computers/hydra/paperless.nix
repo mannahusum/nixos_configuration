@@ -30,6 +30,13 @@ in {
       fsType = "zfs";
       neededForBoot = true;
     };
+    # The SMB drop folder is its own dataset so it can be exported and tuned
+    # independently from the Paperless data dataset.
+    fileSystems."/var/lib/paperless/consume" = {
+      device = "rpool/services/paperless/consume";
+      fsType = "zfs";
+      neededForBoot = true;
+    };
     # PostgreSQL's cluster lives in /var/lib/postgresql/15, so mount the
     # dataset at that version directory. Mounting the parent would also work,
     # but would put the whole /var/lib/postgresql tree on the dataset.

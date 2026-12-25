@@ -72,7 +72,9 @@ in {
     # ccache, and KCM tickets survive reboots and get reused by SSSD.
     services.sssd.kcm = lib.mkForce false;
 
-    environment.etc."samba/smb.conf".text = ''
+    # File servers get their smb.conf from the NixOS Samba module; only write
+    # the client-only configuration on hosts without a Samba server.
+    environment.etc."samba/smb.conf".text = lib.mkIf (!config.services.samba.enable) ''
       # Samba client configuration for AD domain members that are not file
       # servers or domain controllers. Kerberos authentication is used when a
       # ticket exists (the desired behaviour); NTLM is the fallback.

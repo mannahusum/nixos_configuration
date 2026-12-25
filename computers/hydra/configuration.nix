@@ -131,6 +131,12 @@
         type = "zfs_fs";
         options.mountpoint = "legacy";
       };
+      # The SMB drop folder for Paperless; separate so the share can be tuned
+      # without inheriting the whole dataDir dataset.
+      "services/paperless/consume" = {
+        type = "zfs_fs";
+        options.mountpoint = "legacy";
+      };
       "services/paperless/database" = {
         type = "zfs_fs";
         options.mountpoint = "legacy";
@@ -147,6 +153,66 @@
       homesFor = ["christian" "marianne"];
     };
     services = {
+      # Member-server Samba exports hydra's Paperless drop folder at
+      # \\hydra.windows.catbertsen.de\paperless. The AD DC stays in archon's
+      # container; this host is only a file server.
+      samba = {
+        # Member-server Samba needs ADS support for `net ads join`; the stock
+        # package builds with `--without-ads`.
+        package = lib.mkForce (
+          (pkgs.samba4.override {
+            enableLDAP = true;
+          }).overrideAttrs (old: {
+            pythonPath =
+              old.pythonPath
+              ++ [
+                pkgs.python3Packages.cryptography
+                pkgs.python3Packages.cffi
+              ];
+          })
+        );
+        openFirewall = true;
+        enable = true;
+        nmbd.enable = false;
+        winbindd.enable = true;
+        settings = {
+          global = {
+            "netbios name" = "hydra";
+            "realm" = "WINDOWS.CATBERTSEN.DE";
+            "server role" = "member server";
+            "workgroup" = "CATA";
+            "security" = "ads";
+            "kerberos method" = "secrets and keytab";
+            # AD users are resolved by SSSD; reuse that mapping in Samba.
+            "idmap config * : backend" = "tdb";
+            "idmap config CATA : backend" = "sss";
+            "winbind nss info" = "rfc2307";
+            "fruit:aapl" = "yes";
+            # Keep the Kerberos client behaviour from casmbclient.
+            "client use kerberos" = "desired";
+            "client min protocol" = "SMB3";
+            "client max protocol" = "SMB3";
+            "client signing" = "auto";
+          };
+          # Files written over SMB must be readable by the Paperless service,
+          # which runs as paperless:paperless. Force that owner and group, and
+          # keep the tree group-readable/writable for Paperless.
+          paperless = {
+            path = "/var/lib/paperless/consume";
+            "read only" = "no";
+            "comment" = "Paperless drop folder";
+            "force user" = "paperless";
+            "force group" = "paperless";
+            "create mask" = "0664";
+            "directory mask" = "0775";
+            "map acl inherit" = "yes";
+            "inherit acls" = "yes";
+            "vfs objects" = "fruit acl_xattr";
+            "acl_xattr:default acl style" = "posix";
+            "fruit:resource" = "xattr";
+          };
+        };
+      };
       r53-ddns = {
         ttl = 3600;
         zoneID = "Z04260616D6EKM0EH83P";
@@ -256,6 +322,36 @@
     };
     security.pam.services.sshd.makeHomeDir = true;
 
+
+    # Samba rotates the AD machine account password automatically. The host
+    # keytab (/etc/krb5.keytab) holds keys derived from that password, so once
+    # it rotates sshd's GSSAPI logins break until the keytab is regenerated.
+    # Refresh it atomically from the AD computer object and reload sshd.
+    systemd.services.samba-keytab-refresh = {
+      description = "Refresh /etc/krb5.keytab after the AD machine password rotated";
+      after = ["network-online.target"];
+      serviceConfig = {
+        Type = "oneshot";
+      };
+      script = ''
+        set -eu
+        KT=/etc/krb5.keytab
+        TMP="$KT.new"
+        rm -f "$TMP"
+        KRB5_KTNAME="FILE:$TMP" ${config.services.samba.package}/bin/net ads keytab create \
+          -U "Administrator%$(cat ${config.sops.secrets."windows/administrator".path})" >/dev/null
+        ${pkgs.coreutils}/bin/chmod 0600 "$TMP"
+        ${pkgs.coreutils}/bin/mv -f "$TMP" "$KT"
+        ${pkgs.systemd}/bin/systemctl restart sshd
+      '';
+    };
+    systemd.timers.samba-keytab-refresh = {
+      wantedBy = ["timers.target"];
+      timerConfig = {
+        OnCalendar = "hourly";
+        Persistent = true;
+      };
+    };
 
     hardware = {
       cpu.amd.updateMicrocode = nixpkgs.lib.mkDefault config.hardware.enableRedistributableFirmware;
