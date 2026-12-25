@@ -286,7 +286,9 @@
       kcm = true;
       settings = {
         sssd = {
-          services = "nss, pam";
+          # `ifp` is the SSSD InfoPipe service used by Samba's `idmap … sss`
+          # backend, matching the member servers on ulpia and alexandria.
+          services = "nss, pam, ifp";
           domains = "windows.catbertsen.de";
         };
         "domain/windows.catbertsen.de" = {
