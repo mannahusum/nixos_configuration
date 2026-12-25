@@ -199,7 +199,7 @@
       };
 
       packages = {
-        inherit (mypkgs system) ipxe_partition;
+        inherit (mypkgs system) ipxe_partition scangearmp2-sane;
       };
 
       devShells.default = let

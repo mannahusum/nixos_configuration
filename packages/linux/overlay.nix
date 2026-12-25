@@ -10,6 +10,7 @@ final: prev: {
   });
 
   snapshot-explorer = final.callPackage ./snapshot-explorer.nix {};
+  scangearmp2-sane = final.callPackage ./scangearmp2.nix {};
   # Java AWT cannot reparent XWayland windows under Wayland compositors.
   # Its GTK file dialog also needs GTK3's GSettings schema on XDG_DATA_DIRS;
   # without it, org.gtk.Settings.FileChooser is missing and the Java process
