@@ -57,6 +57,12 @@
     };
     caprinters.defaultPrinter = "Canon_MF660C_Series_UFR_II";
 
+    # GNOME's Document Scanner / simple-scan uses libsane. Keep only sane-airscan
+    # as the scanner source on ulysses: disable the eSCL backend, the Canon BJNP
+    # pixma backend, the network backend and the webcam V4L backend, so the
+    # Canon MF660C shows up once and no unrelated devices are listed.
+    hardware.sane.disabledDefaultBackends = ["escl" "pixma" "net" "v4l"];
+
     # The Linux console (tty1 login) uses the plain German standard layout;
     # Christian's Sway keeps Neo via the shared configuration.
     console.keyMap = lib.mkForce "de";
