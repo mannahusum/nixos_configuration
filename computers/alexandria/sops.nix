@@ -60,6 +60,13 @@
           group = "root";
           mode = "0400";
         };
+        # Password for the dedicated BMC user `alexandria-cert`, which only
+        # has administrator privilege for the SSL certificate upload.
+        "bmc/alexandria-cert/password" = {
+          owner = "root";
+          group = "root";
+          mode = "0400";
+        };
       };
       templates = {
         "route53CatbertsenCredentials" = {

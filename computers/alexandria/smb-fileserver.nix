@@ -167,6 +167,17 @@ in {
     };
   };
 
+  # The AMI MegaRAC BMC web interface. DNS-01 is used for issuance, then the
+  # cabmc module uploads the pair with the dedicated alexandria-cert account.
+  cabmc = {
+    enable = true;
+    address = "192.168.10.250";
+    certName = "alexandria-bmc.windows.catbertsen.de";
+    userName = "alexandria-cert";
+    passwordFile = config.sops.secrets."bmc/alexandria-cert/password".path;
+    environmentFile = config.sops.templates."route53WindowsCatbertsenCredentials".path;
+  };
+
   services = {
     samba = {
       # Member-server Samba needs ADS support for `net ads join`; the stock
