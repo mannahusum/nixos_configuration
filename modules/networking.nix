@@ -60,8 +60,8 @@ in {
       extraHosts = lib.mkBefore ''
         192.168.10.252 archon.windows.catbertsen.de archon
         192.168.178.252 consul.windows.catbertsen.de consul
-        192.168.10.251 alexandria.windows.catbertsen.de alexandria
-        192.168.178.251 ulpia.windows.catbertsen.de ulpia
+        192.168.10.251 alexandria.windows.catbertsen.de alexandria alexandria.local
+        192.168.178.251 ulpia.windows.catbertsen.de ulpia ulpia.local
         # The remote aarch64 builder's SSH config uses mini.local.
         192.168.10.31 mini.local
       '';
@@ -87,6 +87,27 @@ in {
     systemd.network.networks = {
       "99-ethernet-default-dhcp".networkConfig.MulticastDNS = "resolve";
       "99-wireless-client-dhcp".networkConfig.MulticastDNS = "resolve";
+    };
+
+    # The file servers and DC hosts define their own static network units
+    # (br0, eth0, eth1). systemd-networkd applies only the first matching
+    # .network file, so a later whole-interface mDNS file would be ignored.
+    # Drop-ins merge the per-link mDNS setting into the existing units instead.
+    environment.etc = {
+      "systemd/network/40-br0.network.d/99-multicastdns.conf".text = ''
+        [Link]
+        Multicast=true
+
+        [Network]
+        MulticastDNS=resolve
+      '';
+      "systemd/network/30-eth1.network.d/99-multicastdns.conf".text = ''
+        [Link]
+        Multicast=true
+
+        [Network]
+        MulticastDNS=resolve
+      '';
     };
   };
 }
