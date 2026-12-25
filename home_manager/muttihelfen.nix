@@ -26,7 +26,10 @@
       exit 1
     fi
 
-    exec ${pkgs.freerdp}/bin/sdl-freerdp \
+    # The Surface keyboards have no physical Right Ctrl key, which wlfreerdp
+    # requires to release its keyboard/mouse grab. Add -grab-keyboard and
+    # -grab-mouse to this command if you want to close it with GNOME's Alt+F4.
+    exec ${pkgs.freerdp}/bin/wlfreerdp \
       /v:ulysses.windows.catbertsen.de \
       /u:"$username" \
       /p:"$password" \
