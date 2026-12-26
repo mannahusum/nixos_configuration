@@ -31,6 +31,7 @@
     # -grab-mouse to this command if you want to close it with GNOME's Alt+F4.
     exec ${pkgs.freerdp}/bin/wlfreerdp \
       /v:ulysses.windows.catbertsen.de \
+      /port:3390 \
       /u:"$username" \
       /p:"$password" \
       /auth-pkg-list:ntlm \

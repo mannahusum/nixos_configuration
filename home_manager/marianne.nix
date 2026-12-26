@@ -1,4 +1,4 @@
-{lib, ...}: {
+{lib, pkgs, ...}: {
   imports = [
     ./gnome-remote-desktop-tls.nix
     ./home-snapshots.nix
@@ -37,6 +37,17 @@
     telephone = "de_DE.UTF-8";
     measurement = "de_DE.UTF-8";
   };
+
+  # Marianne's RDP is the only required one. Pin 3390 so Christian's
+  # default 3389 cannot collide, and disable negotiation so muttihelfen always
+  # reaches Marianne's server. Enable the GNOME Remote Desktop user unit at
+  # login; it was enabled in dconf but never started by her session.
+  dconf.settings."org/gnome/desktop/remote-desktop/rdp" = {
+    port = lib.hm.gvariant.mkUint16 3390;
+    negotiate-port = false;
+  };
+  xdg.configFile."systemd/user/gnome-session.target.wants/gnome-remote-desktop.service".source =
+    "${pkgs.gnome-remote-desktop}/share/systemd/user/gnome-remote-desktop.service";
 
   # NAPS2 in the GNOME menu and dash. The Canon MF660C is exposed through
   # airscan, so both profiles target the same SANE device: Einzug is the ADF
