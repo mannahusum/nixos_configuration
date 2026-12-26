@@ -98,6 +98,7 @@
       adcli
       krb5
       realmd
+      naps2
     ];
     security.krb5 = {
       enable = true;

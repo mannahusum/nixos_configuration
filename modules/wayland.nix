@@ -365,6 +365,7 @@ in {
                       "org.gnome.Papers.desktop"
                       "Alacritty.desktop"
                       "neovide.desktop"
+                      "com.naps2.Naps2.desktop"
                     ];
                   };
                   "org/gnome/shell/extensions/arcmenu" = {

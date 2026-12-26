@@ -52,8 +52,4 @@
       </ScanProfile>
     </ArrayOfScanProfile>
   '';
-
-  dconf.settings."org/gnome/shell" = {
-    favorite-apps = ["com.naps2.Naps2.desktop"];
-  };
 }
