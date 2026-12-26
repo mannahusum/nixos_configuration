@@ -38,14 +38,17 @@
     measurement = "de_DE.UTF-8";
   };
 
-  # Marianne's RDP is the only required one. Pin 3390 so Christian's
-  # default 3389 cannot collide, and disable negotiation so muttihelfen always
-  # reaches Marianne's server. Enable the GNOME Remote Desktop user unit at
-  # login; it was enabled in dconf but never started by her session.
+  # Marianne's RDP is the only required one. Credentials auth only: the server
+  # Kerberos path in FreeRDP 3.34 is incomplete and CredSSP fails, so muttihelfen
+  # forces NTLM. Marianne must be logged in at the GNOME session (not the GDM
+  # greeter) and her screen unlocked: Mutter refuses remote session creation
+  # otherwise ("Session creation inhibited").
   dconf.settings."org/gnome/desktop/remote-desktop/rdp" = {
     port = lib.hm.gvariant.mkUint16 3390;
     negotiate-port = false;
+    auth-methods = ["credentials"];
   };
+
   xdg.configFile."systemd/user/gnome-session.target.wants/gnome-remote-desktop.service".source =
     "${pkgs.gnome-remote-desktop}/share/systemd/user/gnome-remote-desktop.service";
 

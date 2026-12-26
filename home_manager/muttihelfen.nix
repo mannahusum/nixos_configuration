@@ -29,12 +29,15 @@
     # The Surface keyboards have no physical Right Ctrl key, which wlfreerdp
     # requires to release its keyboard/mouse grab. Add -grab-keyboard and
     # -grab-mouse to this command if you want to close it with GNOME's Alt+F4.
+    # FreeRDP 3.34's Kerberos SSPI is incomplete: CredSSP fails with
+    # "QueryContextAttributes ulAttribute=0x00000456" unless Kerberos is
+    # disabled. Marianne's server only offers credentials auth, so force NTLM.
     exec ${pkgs.freerdp}/bin/wlfreerdp \
       /v:ulysses.windows.catbertsen.de \
       /port:3390 \
       /u:"$username" \
       /p:"$password" \
-      /auth-pkg-list:ntlm \
+      /auth-pkg-list:ntlm,!kerberos,!u2u \
       /cert:ignore \
       +dynamic-resolution \
       "$@"

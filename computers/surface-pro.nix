@@ -232,7 +232,9 @@
           # keytab, so no Administrator secret is needed on the desktop hosts.
           install -m 0600 -o root -g root /etc/krb5.keytab "$TMP"
           if ${pkgs.adcli}/bin/adcli update -K "$TMP" \
-               -S "$dc.windows.catbertsen.de" >/dev/null 2>&1; then
+               -S "$dc.windows.catbertsen.de" \
+               --add-service-principal="TERMSRV/${config.networking.fqdn}" \
+               >/dev/null 2>&1; then
             ok=1
             break
           fi
