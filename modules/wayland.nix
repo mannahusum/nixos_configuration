@@ -242,6 +242,11 @@ in {
           noto-fonts-cjk-sans
           noto-fonts-color-emoji
           liberation_ttf
+          liberation-sans-narrow
+          carlito
+          caladea
+          gelasio
+          comic-relief
           fira-code
           fira-code-symbols
           mplus-outline-fonts.githubRelease
