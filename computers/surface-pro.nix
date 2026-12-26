@@ -63,6 +63,7 @@
     systemd.tmpfiles.rules = [
       "d /media/alexandria 0755 root root -"
       "d /media/ulpia 0755 root root -"
+      "d /media/hydra 0755 root root -"
       # `net ads` needs Samba's private messaging socket directory.
       "d /var/lib/samba/private/msg.sock 0700 root root -"
     ];
@@ -72,6 +73,7 @@
       autoMaster = ''
         /media/alexandria /etc/auto.alexandria
         /media/ulpia /etc/auto.ulpia
+        /media/hydra /etc/auto.hydra
       '';
     };
     environment.etc = let
@@ -112,6 +114,14 @@
             "ultrastar"
             "video"
             "wii"
+          ];
+        };
+        hydra = {
+          # Paperless's SMB drop folder. Files written here are picked up by the
+          # Paperless consumer on hydra; everything is owned by paperless there.
+          address = "hydra.windows.catbertsen.de";
+          shares = [
+            "paperless"
           ];
         };
       };

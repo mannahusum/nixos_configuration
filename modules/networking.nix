@@ -62,6 +62,9 @@ in {
         192.168.178.252 consul.windows.catbertsen.de consul
         192.168.10.251 alexandria.windows.catbertsen.de alexandria alexandria.local
         192.168.178.251 ulpia.windows.catbertsen.de ulpia ulpia.local
+        # hydra serves Paperless's SMB drop folder; keep it reachable without
+        # relying on the uplink DNS for the internal AD zone.
+        192.168.10.20 hydra.windows.catbertsen.de hydra hydra.local
         # The remote aarch64 builder's SSH config uses mini.local.
         192.168.10.31 mini.local
       '';
