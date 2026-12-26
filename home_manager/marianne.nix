@@ -20,6 +20,24 @@
     xkb-options = ["" "" ""];
   };
 
+  # Marianne's GNOME session and applications default to German from Germany.
+  # The system already has this locale, but set it per-user so the desktop
+  # session and all programs started from the GNOME menus inherit it.
+  home.language = {
+    base = "de_DE.UTF-8";
+    messages = "de_DE.UTF-8";
+    ctype = "de_DE.UTF-8";
+    collate = "de_DE.UTF-8";
+    monetary = "de_DE.UTF-8";
+    numeric = "de_DE.UTF-8";
+    time = "de_DE.UTF-8";
+    paper = "de_DE.UTF-8";
+    name = "de_DE.UTF-8";
+    address = "de_DE.UTF-8";
+    telephone = "de_DE.UTF-8";
+    measurement = "de_DE.UTF-8";
+  };
+
   # NAPS2 in the GNOME menu and dash. The Canon MF660C is exposed through
   # airscan, so both profiles target the same SANE device: Einzug is the ADF
   # (feeder) and Glas is the flatbed, both in color at 300 dpi.

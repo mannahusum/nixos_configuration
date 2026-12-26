@@ -18,6 +18,13 @@
     };
     i18n = {
       defaultLocale = "de_DE.UTF-8";
+      # German/Germany plus the legacy German charsets, so programs in the
+      # GNOME menus can offer Deutsch and Deutsch (Deutschland).
+      extraLocales = [
+        "de_DE.UTF-8/UTF-8"
+        "de_DE/ISO-8859-1"
+        "de_DE@euro/ISO-8859-15"
+      ];
       extraLocaleSettings = {
         LC_COLLATE = "de_DE.UTF-8";
         LC_CTYPE = "de_DE.UTF-8";
