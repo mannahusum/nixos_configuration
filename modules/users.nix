@@ -206,6 +206,7 @@ in {
                     scantpaper
                     libreoffice
                     nautilus
+                    naps2
                     neovide
                     sane-backends
                     sane-airscan
