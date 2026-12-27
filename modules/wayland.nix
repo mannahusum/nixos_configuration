@@ -443,8 +443,34 @@ in {
           system-config-printer.enable = true;
           traceroute.enable = true;
           wshowkeys.enable = true;
-          firefox.enable = true;
-          google-chrome.enable = true;
+          # Keycloak offers Kerberos/SPNEGO via its HTTP service principal.
+          # Both browsers use the GSSAPI ticket that SSSD puts in the FILE
+          # ccache (see modules/samba-client.nix); only the domain is trusted.
+          firefox = {
+            enable = true;
+            preferences = {
+              "network.negotiate-auth.trusted-uris" = ".catbertsen.de";
+              "network.negotiate-auth.delegation-uris" = ".catbertsen.de";
+              "network.negotiate-auth.allow-proxies" = true;
+              "network.negotiate-auth.allow-non-fqdn" = false;
+            };
+          };
+          google-chrome = {
+            enable = true;
+            # Chrome reads the SPNEGO allowlist from its managed policies, which
+            # also apply when the browser comes from home-manager (chrome.nix).
+            policies = {
+              AuthServerAllowlist = "*.catbertsen.de";
+              AuthNegotiateDelegateAllowlist = "*.catbertsen.de";
+              # keycloak.catbertsen.de is a CNAME to hydra, and Keycloak expects
+              # HTTP/keycloak.catbertsen.de. Skip Chrome's canonical-name lookup
+              # so it requests the host from the URL instead of HTTP/hydra.
+              DisableAuthNegotiateCnameLookup = true;
+              # Chrome dlopens the GSSAPI library by name; point it at the
+              # Kerberos library in the Nix store so Negotiate really works.
+              GSSAPILibraryName = "${lib.getLib pkgs.krb5}/lib/libgssapi_krb5.so.2";
+            };
+          };
         };
         environment = {
           sessionVariables.NIXOS_OZONE_WL = "1";
