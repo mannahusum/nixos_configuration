@@ -382,6 +382,45 @@
       };
     };
 
+    # Read-only views of ulpia's tank/media backup, received into
+    # tank/backup/ulpia on alexandria (ulpia sends tank/media with syncoid).
+    # This mirrors the alexandria-media-view on ulpia: the datasets stay
+    # read-write for syncoid; only the mount points are read-only.
+    systemd.tmpfiles.rules = [
+      "d /media/ulpia 0755 root root -"
+    ];
+    systemd.services.ulpia-media-view = let
+      mediaView = pkgs.writeShellApplication {
+        name = "ulpia-media-view";
+        runtimeInputs = [pkgs.zfs pkgs.util-linux pkgs.gawk];
+        text = ''
+          set -eu
+          media=tank/backup/ulpia/tank/media
+          root=/media/ulpia
+          zfs list -H -o name -r "$media" | while IFS= read -r ds; do
+            [ "$ds" = "$media" ] && continue
+            child="''${ds#"$media/"}"
+            target="$root/$child"
+            if findmnt -M "$target" >/dev/null 2>&1; then
+              continue
+            fi
+            mkdir -p "$target"
+            zfs set mountpoint=legacy "$ds"
+            mount -t zfs -o ro,noatime "$ds" "$target"
+          done
+        '';
+      };
+    in {
+      description = "Mount read-only views of ulpia's tank/media backup";
+      wantedBy = ["multi-user.target"];
+      after = ["zfs-import.target" "zfs-mount.service"];
+      serviceConfig = {
+        Type = "oneshot";
+        RemainAfterExit = true;
+        ExecStart = "${mediaView}/bin/ulpia-media-view";
+      };
+    };
+
     system.stateVersion = "23.11";
   };
 })
