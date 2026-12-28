@@ -65,6 +65,9 @@ in {
         # Digital Paper sync writes new music files under Singen/<tag>/; let
         # Paperless create/use those folder names as tags.
         PAPERLESS_CONSUMER_SUBDIRS_AS_TAGS = true;
+        # Digital Paper sync stages Singen/<tag>/<file> below the consume root;
+        # the watcher must recurse into those subdirectories.
+        PAPERLESS_CONSUMER_RECURSIVE = true;
         # Name the stored files by what they are, so they stay findable even
         # when the web UI is down. Paperless renders this at ingestion, so the
         # missing correspondent/type folders collapse (REMOVE_NONE below); the
