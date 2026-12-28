@@ -228,6 +228,28 @@
         // {
           home.stateVersion = "24.11";
         };
+      # The domain user's Unix home is /home/christian (mapped to the local
+      # /Users/christian by the auto_master symlink). Keep the same minimal
+      # profile as christianalbertsen; this home is distinct from the Linux
+      # home on alexandria and from the mounted ~/alexandria share.
+      christian =
+        import ../../home_manager/caHomeConfig.nix {
+          inherit config nixpkgs overlays;
+          system_type = pkgs.stdenv.hostPlatform.system;
+          pinentry = "noagent";
+          forwardTo = "/Users/christian/.forwarded-sockets";
+          createForwardPath = true;
+          filebotLicense = null;
+          ui = false;
+          desktop = false;
+        }
+        // {
+          home = {
+            username = "christian";
+            homeDirectory = lib.mkForce "/Users/christian";
+            stateVersion = "24.11";
+          };
+        };
     };
   };
 
