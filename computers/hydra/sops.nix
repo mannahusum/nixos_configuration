@@ -124,7 +124,7 @@
         PAPERLESS_AI_PORT=3000
         ALLOW_REMOTE_SETUP=yes
         UPDATE_CHECK_ENABLED=no
-        SYSTEM_PROMPT=Classify German household correspondence for Christian's household. The correspondent is the sender institution, never Christian. Use a short descriptive title in German. Pick a document type and tags from the lists below whenever one matches; otherwise propose a sensible name. Keep the sender's own legal name as correspondent. Available tags: %RESTRICTED_TAGS%. Available document types: %RESTRICTED_DOCUMENT_TYPES%.
+        SYSTEM_PROMPT=Classify German household correspondence and music material for Christian's household. For correspondence the correspondent is the sender institution, never Christian; for music the correspondent is the composer, teacher or ensemble, never Christian. Use a short descriptive title in German. Pick a document type and tags from the lists below whenever one matches; otherwise propose a sensible name. Music scores get the tag Musik and one of Gesangunterricht, Noten or Notizen; handwritten annotation layers are changes to a Noten document, not new music. Available tags: %RESTRICTED_TAGS%. Available document types: %RESTRICTED_DOCUMENT_TYPES%.
         RESTRICT_TO_EXISTING_DOCUMENT_TYPES=yes
         RESTRICT_TO_EXISTING_TAGS=yes
         ADD_AI_PROCESSED_TAG=yes

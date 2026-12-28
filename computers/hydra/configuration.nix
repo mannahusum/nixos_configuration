@@ -20,6 +20,7 @@
     ./keycloak.nix
     ./paperless.nix
     ./zettelrobbe.nix
+    ./digitalpaper.nix
     ../shared-config-combined.nix
     ../../modules
   ];
@@ -89,6 +90,7 @@
     hydraKeycloak.enable = true;
     hydraPaperless.enable = true;
     hydraZettelrobbe.enable = true;
+    hydraDigitalPaper.enable = true;
     canginx.enable = true;
     capixiecore.enable = true;
     capostfix = {
@@ -148,6 +150,14 @@
         options.mountpoint = "none";
       };
       "services/zettelrobbe/dataDir" = {
+        type = "zfs_fs";
+        options.mountpoint = "legacy";
+      };
+      "services/digitalpaper" = {
+        type = "zfs_fs";
+        options.mountpoint = "none";
+      };
+      "services/digitalpaper/dataDir" = {
         type = "zfs_fs";
         options.mountpoint = "legacy";
       };

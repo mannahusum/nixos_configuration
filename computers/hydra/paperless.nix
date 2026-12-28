@@ -62,6 +62,9 @@ in {
         PAPERLESS_OCR_LANGUAGE = "deu+eng";
         # OCR only where the scan has no text layer, which is every scan.
         PAPERLESS_OCR_MODE = "auto";
+        # Digital Paper sync writes new music files under Singen/<tag>/; let
+        # Paperless create/use those folder names as tags.
+        PAPERLESS_CONSUMER_SUBDIRS_AS_TAGS = true;
         # Name the stored files by what they are, so they stay findable even
         # when the web UI is down. Paperless renders this at ingestion, so the
         # missing correspondent/type folders collapse (REMOVE_NONE below); the

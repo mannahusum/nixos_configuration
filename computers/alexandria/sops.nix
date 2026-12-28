@@ -55,6 +55,12 @@
         "aws/hosted_zone/windows.catbertsen.de" = {};
         "mailserver/user" = {};
         "mailserver/token" = {};
+        # homr's MusicXML watcher reads Paperless, writes MusicXML as christian.
+        "paperless/api_token" = {
+          owner = "christian";
+          group = "christian";
+          mode = "0400";
+        };
         "windows/administrator" = {
           owner = "root";
           group = "root";

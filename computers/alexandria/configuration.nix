@@ -18,6 +18,7 @@
     (modulesPath + "/profiles/base.nix")
     ../shared-config.nix
     ./sops.nix
+    ./homr.nix
     sops-nix.nixosModules.sops
   ];
 
@@ -73,10 +74,17 @@
         '';
       };
     };
+    disko.devices.zpool.rpool.datasets = {
+      "services/musicxml" = {
+        type = "zfs_fs";
+        options.mountpoint = "legacy";
+      };
+    };
     caarm = {
       enable = true;
       name = "Alexandria";
     };
+    alexandriaHomr.enable = true;
     cabackupclient = {
       enable = true;
       # ulpia.local (mDNS) is not reliable; use the AD DNS name, which is
