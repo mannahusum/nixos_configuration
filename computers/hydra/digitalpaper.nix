@@ -29,7 +29,7 @@
   };
 
   export = pkgs.writeShellScriptBin "digitalpaper-export" ''
-    export DPTRPT1=${dptrp1}
+    export DPTRP1=${dptrp1}
     export DPT_DEVICES_FILE=/etc/digitalpaper/devices.json
     export PAPERLESS_API_TOKEN_FILE=${config.sops.secrets."paperless/api_token".path}
     export PAPERLESS_API_URL=https://paperless.catbertsen.de
@@ -37,7 +37,7 @@
   '';
 
   register = pkgs.writeShellScriptBin "digitalpaper-register" ''
-    export DPTRPT1=${dptrp1}
+    export DPTRP1=${dptrp1}
     export DPT_DEVICES_FILE=/etc/digitalpaper/devices.json
     exec ${python}/bin/python3 ${./digitalpaper-register.py} "$@"
   '';
@@ -58,7 +58,7 @@
       environment = {
         DPT_DEVICE = service.device;
         DPT_ADDR = service.config.addr;
-        DPTRPT1 = dptrp1;
+        DPTRP1 = dptrp1;
         DPT_DEVICES_FILE = devicesFile;
         PAPERLESS_API_URL = "https://paperless.catbertsen.de";
         PAPERLESS_API_TOKEN_FILE = config.sops.secrets."paperless/api_token".path;

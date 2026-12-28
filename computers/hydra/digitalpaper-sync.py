@@ -12,6 +12,7 @@ import hashlib
 import json
 import mimetypes
 import os
+import pwd
 import shutil
 import subprocess
 import sys
@@ -108,8 +109,25 @@ def sha256(path):
     return digest.hexdigest()
 
 
+def own_for_paperless(path):
+    """Give the consumer's directory and file to Paperless's user.
+
+    The sync service runs as root; Paperless must be able to read the file and
+    remove it from its folder after consuming.
+    """
+    try:
+        account = pwd.getpwnam("paperless")
+    except KeyError:
+        return
+    directory = os.path.dirname(path)
+    os.chown(directory, account.pw_uid, account.pw_gid)
+    os.chmod(directory, 0o775)
+    os.chown(path, account.pw_uid, account.pw_gid)
+    os.chmod(path, 0o644)
+
+
 def consume_path(relative):
-    parts = list(relative.parts)
+    parts = [part for part in str(relative).replace("\\", "/").split("/") if part and part != "."]
     if parts and parts[0].lower() == "singen":
         parts = parts[1:]
     return os.path.join(CONSUME, "Singen", *parts)
@@ -217,6 +235,7 @@ def main():
                     manifest[relative] = {"sha256": digest, "document_id": None}
                     continue
                 shutil.copy2(path, destination)
+                own_for_paperless(destination)
                 hashes[digest] = {"device": device, "relative": relative, "document_id": None}
                 manifest[relative] = {"sha256": digest, "document_id": None}
                 log("importing %s" % relative)
