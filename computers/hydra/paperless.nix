@@ -62,6 +62,12 @@ in {
         PAPERLESS_OCR_LANGUAGE = "deu+eng";
         # OCR only where the scan has no text layer, which is every scan.
         PAPERLESS_OCR_MODE = "auto";
+        # Name the stored files by what they are, so they stay findable even
+        # when the web UI is down. Paperless renders this at ingestion, so the
+        # missing correspondent/type folders collapse (REMOVE_NONE below); the
+        # hourly document_renamer moves them once Zettelrobbe has classified.
+        PAPERLESS_FILENAME_FORMAT = "{{ created_year }}/{{ correspondent }}/{{ document_type }}/{{ title }}";
+        PAPERLESS_FILENAME_FORMAT_REMOVE_NONE = true;
         # OpenID Connect is provided by django-allauth, which Paperless does not
         # enable by default.
         PAPERLESS_APPS = "allauth.socialaccount.providers.openid_connect";
@@ -76,11 +82,35 @@ in {
     # PostgreSQL data directory is the ZFS database dataset above.
     services.postgresqlBackup.databases = ["paperless"];
 
+    # Paperless names a file when it is consumed, before Zettelrobbe has set
+    # the correspondent and document type. Rename on a timer so the stored
+    # names catch up with the classification without needing the web UI.
+    systemd.services.paperless-renamer = {
+      description = "Rename Paperless documents to their classified names";
+      wants = ["paperless-web.service"];
+      after = ["paperless-web.service"];
+      requires = ["paperless-web.service"];
+      serviceConfig = {
+        Type = "oneshot";
+        ExecStart = "${config.services.paperless.manage}/bin/paperless-manage document_renamer";
+      };
+    };
+
+    systemd.timers.paperless-renamer = {
+      wantedBy = ["timers.target"];
+      timerConfig = {
+        OnCalendar = "hourly";
+        Persistent = true;
+      };
+    };
+
     # The Keycloak client secret is injected into allauth's provider config.
     # The JSON is built by Nix so quoting stays correct.
     sops.templates."paperlessOidcEnv" = {
       content = ''
-        PAPERLESS_SOCIALACCOUNT_PROVIDERS=${builtins.toJSON {
+        # Single quotes keep the JSON quotes when paperless-manage sources the
+        # file with the shell; systemd strips the outer quotes for its own use.
+        PAPERLESS_SOCIALACCOUNT_PROVIDERS='${builtins.toJSON {
           openid_connect = {
             OAUTH_PKCE_ENABLED = true;
             APPS = [
@@ -97,14 +127,16 @@ in {
             ];
             SCOPE = ["openid" "profile" "email"];
           };
-        }}
+        }}'
         PAPERLESS_SOCIAL_AUTO_SIGNUP=true
         PAPERLESS_SOCIALACCOUNT_ALLOW_SIGNUPS=true
         PAPERLESS_DISABLE_REGULAR_LOGIN=true
         PAPERLESS_REDIRECT_LOGIN_TO_SSO=true
         PAPERLESS_LOGOUT_REDIRECT_URL=https://keycloak.catbertsen.de/realms/catbertsen/protocol/openid-connect/logout
       '';
-      owner = "root";
+      # paperless-manage sources it as the paperless user (the renamer), so
+      # the file has to be readable by that account, not just by root.
+      owner = "paperless";
       group = "paperless";
       mode = "0400";
       restartUnits = [
