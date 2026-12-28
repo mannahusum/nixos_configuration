@@ -56,6 +56,12 @@ in {
       environmentFile = config.sops.templates."paperlessOidcEnv".path;
       settings = {
         PAPERLESS_URL = "https://${cfg.domain}";
+        # The household correspondence is German. Tesseract's default (eng)
+        # mangles umlauts, dates and the Mietvertrag vocabulary; deu first and
+        # eng as the fallback keeps names and numbers readable.
+        PAPERLESS_OCR_LANGUAGE = "deu+eng";
+        # OCR only where the scan has no text layer, which is every scan.
+        PAPERLESS_OCR_MODE = "auto";
         # OpenID Connect is provided by django-allauth, which Paperless does not
         # enable by default.
         PAPERLESS_APPS = "allauth.socialaccount.providers.openid_connect";
