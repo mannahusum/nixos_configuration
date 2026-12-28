@@ -31,25 +31,91 @@
 
   # List packages installed in system profile. To search by name, run:
   # $ nix-env -qaP | grep wget
-  environment.systemPackages = with pkgs; [
-    epsonscan2
-    _7zz
-    alacritty # GPU-accelerated terminal emulator
-    darwin.xcode
-    ffmpeg # Multimedia framework
-    fzf # Fuzzy finder
-    git
-    htop # Interactive process viewer
-    jetbrains-mono # JetBrains Mono font
-    jq # Command line JSON processor
-    neovim # Vim-fork focused on extensibility and usability
-    pandoc # Universal document converter
-    python3 # Python 3 programming language
-    ripgrep # Faster grep
-    tree # Display directories as trees
-    xar
-    yq # Command line YAML processor
-  ];
+  environment = {
+    systemPackages = with pkgs; [
+      epsonscan2
+      _7zz
+      alacritty # GPU-accelerated terminal emulator
+      darwin.xcode
+      ffmpeg # Multimedia framework
+      fzf # Fuzzy finder
+      git
+      htop # Interactive process viewer
+      jetbrains-mono # JetBrains Mono font
+      jq # Command line JSON processor
+      neovim # Vim-fork focused on extensibility and usability
+      pandoc # Universal document converter
+      python3 # Python 3 programming language
+      ripgrep # Faster grep
+      tree # Display directories as trees
+      xar
+      yq # Command line YAML processor
+    ];
+    # Domain accounts use the Nix bash as their shell. sshd only admits
+    # shells listed here; without this entry every domain SSH login closes.
+    shells = [pkgs.bashInteractive];
+    # Active Directory users get their Unix home from the domain, e.g.
+    # /home/christian. macOS ships /home as an auto_home mount, so the path
+    # never reaches /Users. Disable that mount and point its backing directory
+    # at /Users: /home/<user> then resolves to the local /Users/<user>, while
+    # Linux hosts keep using /home/<user> unchanged.
+    etc."auto_master".text = ''
+      +auto_master		# Use directory service
+      #/net			-hosts		-nobrowse,hidefromfinder,nosuid
+      /Network/Servers	-fstab
+      /-			-static
+    '';
+    # SMB uses the domain ticket at login; never prompt in a login agent.
+    etc."nsmb.conf".text = ''
+      [default]
+      minauth=kerberos
+    '';
+    # The alexandria homes share is per user. Mount it as ~/alexandria for
+    # every domain user who logs in, and reuse a Finder-saved password if the
+    # login did not hand mount_smbfs a ticket.
+    launchAgents."org.nixos.catbertsen-homes.plist".text = ''
+      <?xml version="1.0" encoding="UTF-8"?>
+      <!DOCTYPE plist PUBLIC "-//Apple Computer//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+      <plist version="1.0">
+      <dict>
+        <key>Label</key>
+        <string>org.nixos.catbertsen-homes</string>
+        <key>ProgramArguments</key>
+        <array>
+          <string>${pkgs.writeTextFile {
+        name = "catbertsen-homes";
+        executable = true;
+        text = ''
+          set -eu
+          PATH=/usr/bin:/bin:/usr/sbin:/sbin
+          target="$HOME/alexandria"
+          log="$HOME/Library/Logs/catbertsen-homes.log"
+          mkdir -p "$target" "$(dirname "$log")"
+          if mount | grep -Fq " on $target "; then
+            exit 0
+          fi
+          if mount_smbfs -N -o nobrowse,soft //alexandria/homes "$target" >>"$log" 2>&1; then
+            exit 0
+          fi
+          password="$(security find-internet-password -s alexandria -a "$USER" -w 2>/dev/null || true)"
+          if [ -n "$password" ]; then
+            mount_smbfs -o nobrowse,soft "//$USER:$password@alexandria/homes" "$target" >>"$log" 2>&1 || true
+          fi
+        '';
+      }}</string>
+        </array>
+        <key>RunAtLoad</key>
+        <true/>
+        <key>StartInterval</key>
+        <integer>300</integer>
+        <key>StandardOutPath</key>
+        <string>/tmp/catbertsen-homes.out</string>
+        <key>StandardErrorPath</key>
+        <string>/tmp/catbertsen-homes.err</string>
+      </dict>
+      </plist>
+    '';
+  };
 
   # Auto upgrade nix package and the daemon service.
   # services.nix-daemon.enable = true;
@@ -165,18 +231,6 @@
     };
   };
 
-  # Active Directory users get their Unix home from the domain, e.g.
-  # /home/christian. macOS ships /home as an auto_home mount, so the path
-  # never reaches /Users. Disable that mount and point its backing directory
-  # at /Users: /home/<user> then resolves to the local /Users/<user>, while
-  # Linux hosts keep using /home/<user> unchanged.
-  environment.etc."auto_master".text = ''
-    +auto_master		# Use directory service
-    #/net			-hosts		-nobrowse,hidefromfinder,nosuid
-    /Network/Servers	-fstab
-    /-			-static
-  '';
-
   system.activationScripts.postActivation.text = lib.mkAfter ''
     /usr/sbin/automount -vc || true
     if [ -L /System/Volumes/Data/home ]; then
@@ -216,6 +270,11 @@
                   /bin/mkdir -p "$target"
                   /usr/sbin/chown "$uid:$gid" "$target"
                   /bin/chmod 700 "$target"
+                fi
+                # macOS's SSH service ACL is a PAM check; domain users are not
+                # members by default and would be closed after authentication.
+                if ! /usr/bin/id -Gn "$name" | /usr/bin/grep -qx com.apple.access_ssh; then
+                  /usr/sbin/dseditgroup -o edit -a "$name" -t user com.apple.access_ssh
                 fi
               done
             '';
