@@ -87,7 +87,13 @@ def documents_with_tag(tag_id):
         if not payload.get("next"):
             break
         page += 1
-    return [doc for doc in documents if tag_id in doc.get("tags", [])]
+    # A version is a descendant document. The root document already carries the
+    # MusicXML, so never start homr again for a version upload.
+    return [
+        doc
+        for doc in documents
+        if tag_id in doc.get("tags", []) and not doc.get("root_document")
+    ]
 
 
 def target_path(document):
