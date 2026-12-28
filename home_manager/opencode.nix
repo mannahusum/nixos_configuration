@@ -22,7 +22,7 @@ in
 
     contextLimit = lib.mkOption {
       type = lib.types.int;
-      default = 32768;
+      default = 524288;
       description = "Context window configured on the Xolotl server (--ctx)";
     };
 
@@ -70,10 +70,21 @@ in
           models.${cfg.modelId} = {
             name = "DeepSeek-V4.1-Flash (Xolotl)";
             modelID = cfg.modelId;
+            # Xolotl serves DeepSeek-V4.1-Flash with --vision, emits tool calls and
+            # streams its thinking in `reasoning_content`. Reasoning effort is
+            # understood as low/medium/xhigh and can be turned off entirely.
             capabilities = {
               tools = true;
-              input = [ "text" ];
+              input = [ "text" "image" ];
               output = [ "text" ];
+              reasoning = {
+                supported = true;
+                toggle = true;
+                effort = [ "low" "medium" "xhigh" ];
+              };
+            };
+            compatibility = {
+              reasoningField = "reasoning_content";
             };
             limit = {
               context = cfg.contextLimit;
