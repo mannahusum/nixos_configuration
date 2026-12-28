@@ -66,7 +66,6 @@ in {
             "libnvjitlink"
             "libnvshmem"
             "libnvvm"
-            "linux-UFRII-drv-v640-m17n"
             "makemkv"
             "nvidia-settings"
             "nvidia-x11"

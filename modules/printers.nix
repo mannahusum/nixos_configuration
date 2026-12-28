@@ -65,7 +65,6 @@ in {
       drivers = with pkgs;
         lib.optionals cfg.printers.canon.enable [
           canon-cups-ufr2
-          mf660cppd
         ];
     };
 
