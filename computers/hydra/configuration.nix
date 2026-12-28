@@ -19,6 +19,7 @@
     ./wireguard.nix
     ./keycloak.nix
     ./paperless.nix
+    ./zettelrobbe.nix
     ../shared-config-combined.nix
     ../../modules
   ];
@@ -87,6 +88,7 @@
     };
     hydraKeycloak.enable = true;
     hydraPaperless.enable = true;
+    hydraZettelrobbe.enable = true;
     canginx.enable = true;
     capixiecore.enable = true;
     capostfix = {
@@ -138,6 +140,14 @@
         options.mountpoint = "legacy";
       };
       "services/paperless/database" = {
+        type = "zfs_fs";
+        options.mountpoint = "legacy";
+      };
+      "services/zettelrobbe" = {
+        type = "zfs_fs";
+        options.mountpoint = "none";
+      };
+      "services/zettelrobbe/dataDir" = {
         type = "zfs_fs";
         options.mountpoint = "legacy";
       };

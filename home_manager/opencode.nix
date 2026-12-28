@@ -9,7 +9,7 @@ in
 
     baseURL = lib.mkOption {
       type = lib.types.str;
-      default = "http://192.168.10.50:8080/v1";
+      default = "http://192.168.10.249:8080/v1";
       example = "http://127.0.0.1:8080/v1";
       description = "OpenAI-compatible base URL of your Xolotl server (including /v1)";
     };

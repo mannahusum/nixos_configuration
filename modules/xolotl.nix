@@ -230,6 +230,10 @@ in {
       environment = {
         PYTHONPATH = "${xolotlPkg}/share/xolotl";
         STRATA_ARENA_THP = "1";
+        # Xolotl answers only to its own host names unless told otherwise.
+        # Clients reach it over the LAN under the AD DNS name, so allow that
+        # name and the short forms (the firewall still restricts the CIDR).
+        STRATA_ALLOWED_HOSTS = "${config.networking.fqdn},${config.networking.hostName},${config.networking.hostName}.local";
         LD_LIBRARY_PATH = "/run/opengl-driver/lib:${cudaMerged}/lib64:${cudaMerged}/lib";
       };
 

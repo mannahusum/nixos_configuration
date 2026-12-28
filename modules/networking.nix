@@ -65,6 +65,10 @@ in {
         # hydra serves Paperless's SMB drop folder; keep it reachable without
         # relying on the uplink DNS for the internal AD zone.
         192.168.10.20 hydra.windows.catbertsen.de hydra hydra.local
+        # athen runs the Xolotl LLM server and its BMC; pin both so services
+        # reach them even when the uplink DNS does not route the AD zone.
+        192.168.10.249 athen.windows.catbertsen.de athen athen.local
+        192.168.10.248 athen-bmc.windows.catbertsen.de athen-bmc
         # The remote aarch64 builder's SSH config uses mini.local.
         192.168.10.31 mini.local
       '';

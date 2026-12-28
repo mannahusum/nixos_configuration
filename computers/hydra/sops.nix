@@ -81,6 +81,56 @@
         mode = "0400";
         restartUnits = ["keycloak.service"];
       };
+      "paperless/api_token" = {
+        owner = "root";
+        group = "root";
+        mode = "0400";
+      };
+      "zettelrobbe/admin_password" = {
+        owner = "root";
+        group = "root";
+        mode = "0400";
+      };
+      "zettelrobbe/jwt_secret" = {
+        owner = "root";
+        group = "root";
+        mode = "0400";
+      };
+      "zettelrobbe/api_key" = {
+        owner = "root";
+        group = "root";
+        mode = "0400";
+      };
+    };
+    # Zettelrobbe's runtime configuration. The AI is the local Xolotl server on
+    # athen; Paperless is reached over the LAN nginx so the container does not
+    # need hairpin NAT. The setup wizard only needs the admin password.
+    templates."zettelrobbeEnv" = {
+      content = ''
+        PAPERLESS_API_URL=https://paperless.catbertsen.de
+        PAPERLESS_API_TOKEN=${config.sops.placeholder."paperless/api_token"}
+        PAPERLESS_PUBLIC_URL=https://paperless.catbertsen.de
+        AI_PROVIDER=custom
+        CUSTOM_BASE_URL=http://athen.windows.catbertsen.de:8080/v1
+        CUSTOM_API_KEY=
+        CUSTOM_MODEL=DeepSeek-V4.1-Flash-1017-XQ
+        JWT_SECRET=${config.sops.placeholder."zettelrobbe/jwt_secret"}
+        API_KEY=${config.sops.placeholder."zettelrobbe/api_key"}
+        PUID=1000
+        PGID=1000
+        PAPERLESS_AI_PORT=3000
+        ALLOW_REMOTE_SETUP=yes
+        UPDATE_CHECK_ENABLED=no
+        SYSTEM_PROMPT="Classify German household correspondence for Christian's household. The correspondent is the sender institution, never Christian. Use a short descriptive title in German. Pick document types and tags from the existing lists where possible; keep the sender's own legal name as correspondent."
+        RESTRICT_TO_EXISTING_DOCUMENT_TYPES=yes
+        RESTRICT_TO_EXISTING_TAGS=yes
+        ADD_AI_PROCESSED_TAG=yes
+        REMOVE_INBOX_TAGS_AFTER_PROCESSING=yes
+      '';
+      owner = "root";
+      group = "root";
+      mode = "0400";
+      restartUnits = ["podman-zettelrobbe.service"];
     };
     templates."route53Credentials" = {
       content = ''
