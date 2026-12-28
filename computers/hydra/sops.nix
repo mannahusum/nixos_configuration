@@ -110,10 +110,13 @@
         PAPERLESS_API_URL=https://paperless.catbertsen.de
         PAPERLESS_API_TOKEN=${config.sops.placeholder."paperless/api_token"}
         PAPERLESS_PUBLIC_URL=https://paperless.catbertsen.de
-        AI_PROVIDER=custom
-        CUSTOM_BASE_URL=http://athen.windows.catbertsen.de:8080/v1
-        CUSTOM_API_KEY=
-        CUSTOM_MODEL=DeepSeek-V4.1-Flash-1017-XQ
+        # The classifier runs on alexandria's Ollama: a 12B model that fits in
+        # VRAM, 32k context, and a request cap that leaves a long Mietvertrag
+        # room without overflowing the window.
+        AI_PROVIDER=ollama
+        OLLAMA_API_URL=http://192.168.10.251:11434
+        OLLAMA_MODEL=mistral-nemo:12b
+        TOKEN_LIMIT=32768
         JWT_SECRET=${config.sops.placeholder."zettelrobbe/jwt_secret"}
         API_KEY=${config.sops.placeholder."zettelrobbe/api_key"}
         PUID=1000

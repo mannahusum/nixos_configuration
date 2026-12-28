@@ -53,6 +53,14 @@ in {
         proxyPass = "http://127.0.0.1:${toString port}/";
         proxyWebsockets = true;
         recommendedProxySettings = true;
+        # A manual analysis of a long Mietvertrag takes minutes, and the UI
+        # waits on that request. nginx's default read timeout (60s) would cut
+        # the connection while the model is still writing.
+        extraConfig = ''
+          proxy_read_timeout 1800s;
+          proxy_send_timeout 1800s;
+          proxy_buffering off;
+        '';
       };
     };
   };

@@ -269,9 +269,15 @@
         host = "[::]";
         openFirewall = true;
 
+        # The classifier reads a whole letter; 32k is enough for a long
+        # Mietvertrag and still fits a 12B model in VRAM. This is the default
+        # for every model the server loads, so requests without num_ctx get it.
+        environmentVariables.OLLAMA_CONTEXT_LENGTH = "32768";
+
         loadModels = [
           "qwen2.5-coder:7b"
           "qwen2.5-coder:32b"
+          "mistral-nemo:12b"
         ];
       };
       systembus-notify.enable = true;
