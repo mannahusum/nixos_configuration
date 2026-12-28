@@ -121,7 +121,7 @@
         PAPERLESS_AI_PORT=3000
         ALLOW_REMOTE_SETUP=yes
         UPDATE_CHECK_ENABLED=no
-        SYSTEM_PROMPT="Classify German household correspondence for Christian's household. The correspondent is the sender institution, never Christian. Use a short descriptive title in German. Pick document types and tags from the existing lists where possible; keep the sender's own legal name as correspondent."
+        SYSTEM_PROMPT=Classify German household correspondence for Christian's household. The correspondent is the sender institution, never Christian. Use a short descriptive title in German. Pick a document type and tags from the lists below whenever one matches; otherwise propose a sensible name. Keep the sender's own legal name as correspondent. Available tags: %RESTRICTED_TAGS%. Available document types: %RESTRICTED_DOCUMENT_TYPES%.
         RESTRICT_TO_EXISTING_DOCUMENT_TYPES=yes
         RESTRICT_TO_EXISTING_TAGS=yes
         ADD_AI_PROCESSED_TAG=yes
