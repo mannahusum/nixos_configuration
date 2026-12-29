@@ -48,5 +48,8 @@ final: prev: {
     # Python 3.14 / newer poppler; the application itself builds fine.
     doCheck = false;
     doInstallCheck = false;
+    # An empty document leaves the undo action id as None, so the first page
+    # import crashes on the snapshot increment.
+    patches = (old.patches or []) ++ [./scantpaper-action-id.patch];
   });
 }

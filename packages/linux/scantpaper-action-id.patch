@@ -1,0 +1,24 @@
+From 0f6f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f Mon Sep 17 00:00:00 2001
+From: Christian Albertsen <christian@wudika.de>
+Date: Tue, 29 Dec 2026 00:00:00 +0100
+Subject: [PATCH] scantpaper: initialise action id for empty documents
+
+A fresh document has no rows in page_order, so SELECT MAX(action_id)
+returns (None,). The existing truth test on the row is true and so stores
+None as the action id, and the first page import fails when the undo
+snapshot tries to increment it.
+
+--- a/scantpaper/docthread.py
++++ b/scantpaper/docthread.py
+@@ -234,8 +234,10 @@
+                 self._con[threading.get_native_id()].commit()
+         self._execute("SELECT MAX(action_id) FROM page_order")
+         row = self._fetchone()
+-        if row:
++        if row and row[0] is not None:
+             self._action_id = row[0]
++        else:
++            self._action_id = 0
+ 
+     def close(self):
+         "close the current database"
