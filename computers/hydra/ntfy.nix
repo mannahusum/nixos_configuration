@@ -73,6 +73,8 @@ in {
       email.domains = ["*"];
       extraConfig = {
         oidc-email-claim = "preferred_username";
+        # oauth2-proxy rejects rd=<own host> unless the host is whitelisted.
+        whitelist-domain = cfg.domain;
       };
       nginx = {
         domain = cfg.domain;
