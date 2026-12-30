@@ -86,6 +86,13 @@
         group = "root";
         mode = "0400";
       };
+      # The Android client posts username/password to /api/token/; SSO users
+      # have no local password, so this one is provisioned for Christian.
+      "paperless/app_password" = {
+        owner = "paperless";
+        group = "paperless";
+        mode = "0400";
+      };
       "zettelrobbe/admin_password" = {
         owner = "root";
         group = "root";

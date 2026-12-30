@@ -110,6 +110,39 @@ in {
       };
     };
 
+    # The mobile clients authenticate against Paperless with username/password
+    # and POST /api/token/. Federated SSO users have no local password, so give
+    # Christian's account one from sops. This keeps the app working while the
+    # browser keeps using SSO.
+    systemd.services.paperless-app-password = {
+      description = "Set Christian's Paperless password for mobile clients";
+      wantedBy = ["multi-user.target"];
+      wants = ["paperless-web.service"];
+      after = ["paperless-web.service"];
+      serviceConfig = {
+        Type = "oneshot";
+        User = "paperless";
+        Group = "paperless";
+        RemainAfterExit = true;
+      };
+      script = ''
+        export PP_APP_PASSWORD="$(cat ${config.sops.secrets."paperless/app_password".path})"
+        ${config.services.paperless.manage}/bin/paperless-manage shell -c '
+        import os
+        from django.contrib.auth import get_user_model
+        User = get_user_model()
+        try:
+            user = User.objects.get(username="christian")
+        except User.DoesNotExist:
+            print("christian has not signed in through SSO yet; skipping")
+        else:
+            user.set_password(os.environ["PP_APP_PASSWORD"])
+            user.save()
+            print("set app password for", user.username)
+        '
+      '';
+    };
+
     # The Keycloak client secret is injected into allauth's provider config.
     # The JSON is built by Nix so quoting stays correct.
     sops.templates."paperlessOidcEnv" = {
