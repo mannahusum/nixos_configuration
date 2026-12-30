@@ -89,6 +89,13 @@ in {
       locations."/".extraConfig = ''
         include ${config.sops.templates."ntfyUiAuth".path};
       '';
+      # oauth2-proxy sends large Set-Cookie headers on the callback; nginx's
+      # default 4k response header buffer rejects them with 502.
+      locations."/oauth2/".extraConfig = ''
+        proxy_buffer_size 16k;
+        proxy_buffers 8 16k;
+        proxy_busy_buffers_size 32k;
+      '';
     };
 
     services.nginx.virtualHosts.${cfg.apiDomain} = {

@@ -193,20 +193,20 @@ in {
             webOrigins: ["https://ntfy.catbertsen.de"],
             rootUrl: "https://ntfy.catbertsen.de/",
             baseUrl: "/",
-            attributes: {
-              "pkce.code.challenge.method": "S256"
-            }
+            # oauth2-proxy 7.15 does not send PKCE; requiring it would reject login.
+            attributes: {}
           }')"
+        # Recreate rather than update: a client that once carried the PKCE
+        # requirement keeps enforcing it, and kcadm cannot clear an attribute.
         ntfy_client_id="$("$kcadm" get clients --config "$kconfig" -r catbertsen \
           --format json | ${pkgs.jq}/bin/jq -r \
           '.[] | select(.clientId == "ntfy") | .id')"
         if [ -n "$ntfy_client_id" ]; then
-          "$kcadm" update "clients/$ntfy_client_id" --config "$kconfig" \
-            -r catbertsen -b "$ntfy_client_json"
-        else
-          "$kcadm" create clients --config "$kconfig" -r catbertsen \
-            -b "$ntfy_client_json"
+          "$kcadm" delete "clients/$ntfy_client_id" --config "$kconfig" \
+            -r catbertsen
         fi
+        "$kcadm" create clients --config "$kconfig" -r catbertsen \
+          -b "$ntfy_client_json"
       '';
     };
 
