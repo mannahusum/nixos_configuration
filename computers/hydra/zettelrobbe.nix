@@ -41,6 +41,7 @@ in {
         # gap on hydra.
         extraOptions = [
           "--add-host=paperless.catbertsen.de:192.168.10.20"
+          "--add-host=keycloak.catbertsen.de:192.168.10.20"
           "--add-host=athen.windows.catbertsen.de:192.168.10.249"
         ];
       };

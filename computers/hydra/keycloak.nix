@@ -207,6 +207,57 @@ in {
         fi
         "$kcadm" create clients --config "$kconfig" -r catbertsen \
           -b "$ntfy_client_json"
+
+        # Zettelrobbe signs in through the same realm. Its one admin account is
+        # selected by the email claim; map the AD UPN so each identity gets its
+        # own address rather than an absent (empty) mail attribute.
+        zettelrobbe_secret="$(cat "${config.sops.secrets."zettelrobbe/oidc_client_secret".path}")"
+        zettelrobbe_client_json="$("${pkgs.jq}/bin/jq" -n --arg secret "$zettelrobbe_secret" '
+          {
+            clientId: "zettelrobbe",
+            name: "Zettelrobbe",
+            enabled: true,
+            protocol: "openid-connect",
+            publicClient: false,
+            clientAuthenticatorType: "client-secret",
+            secret: $secret,
+            standardFlowEnabled: true,
+            implicitFlowEnabled: false,
+            directAccessGrantsEnabled: false,
+            serviceAccountsEnabled: false,
+            redirectUris: ["https://zettelrobbe.catbertsen.de/auth/oidc/callback"],
+            webOrigins: ["https://zettelrobbe.catbertsen.de"],
+            rootUrl: "https://zettelrobbe.catbertsen.de/",
+            baseUrl: "/",
+            attributes: {
+              "pkce.code.challenge.method": "S256"
+            },
+            protocolMappers: [
+              {
+                name: "email from AD UPN",
+                protocol: "openid-connect",
+                protocolMapper: "oidc-usermodel-attribute-mapper",
+                config: {
+                  "claim.name": "email",
+                  "user.attribute": "KERBEROS_PRINCIPAL",
+                  "access.token.claim": "true",
+                  "id.token.claim": "true",
+                  "userinfo.token.claim": "true",
+                  "jsonType.label": "String"
+                }
+              }
+            ]
+          }')"
+        zettelrobbe_client_id="$("$kcadm" get clients --config "$kconfig" -r catbertsen \
+          --format json | ${pkgs.jq}/bin/jq -r \
+          '.[] | select(.clientId == "zettelrobbe") | .id')"
+        if [ -n "$zettelrobbe_client_id" ]; then
+          "$kcadm" update "clients/$zettelrobbe_client_id" --config "$kconfig" \
+            -r catbertsen -b "$zettelrobbe_client_json"
+        else
+          "$kcadm" create clients --config "$kconfig" -r catbertsen \
+            -b "$zettelrobbe_client_json"
+        fi
       '';
     };
 

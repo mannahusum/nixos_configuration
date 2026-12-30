@@ -140,6 +140,13 @@
         group = "root";
         mode = "0400";
       };
+      # Keycloak's postStart reads it as the keycloak user, like the Paperless
+      # and ntfy client secrets.
+      "zettelrobbe/oidc_client_secret" = {
+        owner = "keycloak";
+        group = "keycloak";
+        mode = "0400";
+      };
       "zettelrobbe/jwt_secret" = {
         owner = "root";
         group = "root";
@@ -173,6 +180,18 @@
         PAPERLESS_AI_PORT=3000
         ALLOW_REMOTE_SETUP=yes
         UPDATE_CHECK_ENABLED=no
+        # SSO through the Keycloak realm, which federates the Samba AD domain.
+        # The Keycloak client maps each AD user's UPN into the email claim; only
+        # Christian's UPN therefore signs in as the single administrator account.
+        OIDC_ENABLED=yes
+        OIDC_ISSUER_URL=https://keycloak.catbertsen.de/realms/catbertsen
+        OIDC_CLIENT_ID=zettelrobbe
+        OIDC_CLIENT_SECRET=${config.sops.placeholder."zettelrobbe/oidc_client_secret"}
+        OIDC_REDIRECT_URI=https://zettelrobbe.catbertsen.de/auth/oidc/callback
+        OIDC_ADMIN_EMAIL=christian@windows.catbertsen.de
+        OIDC_ALLOW_UNVERIFIED_EMAIL=yes
+        OIDC_BUTTON_TEXT=Anmelden per Keycloak/AD
+        TRUST_PROXY=1
         SYSTEM_PROMPT=Classify German household correspondence and music material for Christian's household. For correspondence the correspondent is the sender institution, never Christian; for music the correspondent is the composer, teacher or ensemble, never Christian. Use a short descriptive title in German. Pick a document type and tags from the lists below whenever one matches; otherwise propose a sensible name. Music scores get the tag Musik and one of Gesangunterricht, Noten or Notizen; handwritten annotation layers are changes to a Noten document, not new music. Available tags: %RESTRICTED_TAGS%. Available document types: %RESTRICTED_DOCUMENT_TYPES%.
         RESTRICT_TO_EXISTING_DOCUMENT_TYPES=yes
         RESTRICT_TO_EXISTING_TAGS=yes
