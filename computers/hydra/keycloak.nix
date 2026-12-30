@@ -171,6 +171,42 @@ in {
           "$kcadm" create clients --config "$kconfig" -r catbertsen \
             -b "$oidc_client_json"
         fi
+
+        # The ntfy web UI logs in through oauth2-proxy. The proxy client is
+        # created idempotently for the same reason as the Paperless client.
+        ntfy_secret="$(cat "${config.sops.secrets."ntfy/oidc_client_secret".path}")"
+        ntfy_client_json="$("${pkgs.jq}/bin/jq" -n --arg secret "$ntfy_secret" '
+          {
+            clientId: "ntfy",
+            name: "ntfy web UI",
+            description: "ntfy web UI login through oauth2-proxy",
+            enabled: true,
+            protocol: "openid-connect",
+            publicClient: false,
+            clientAuthenticatorType: "client-secret",
+            secret: $secret,
+            standardFlowEnabled: true,
+            implicitFlowEnabled: false,
+            directAccessGrantsEnabled: false,
+            serviceAccountsEnabled: false,
+            redirectUris: ["https://ntfy.catbertsen.de/oauth2/callback"],
+            webOrigins: ["https://ntfy.catbertsen.de"],
+            rootUrl: "https://ntfy.catbertsen.de/",
+            baseUrl: "/",
+            attributes: {
+              "pkce.code.challenge.method": "S256"
+            }
+          }')"
+        ntfy_client_id="$("$kcadm" get clients --config "$kconfig" -r catbertsen \
+          --format json | ${pkgs.jq}/bin/jq -r \
+          '.[] | select(.clientId == "ntfy") | .id')"
+        if [ -n "$ntfy_client_id" ]; then
+          "$kcadm" update "clients/$ntfy_client_id" --config "$kconfig" \
+            -r catbertsen -b "$ntfy_client_json"
+        else
+          "$kcadm" create clients --config "$kconfig" -r catbertsen \
+            -b "$ntfy_client_json"
+        fi
       '';
     };
 

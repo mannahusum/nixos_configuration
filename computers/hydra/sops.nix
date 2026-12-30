@@ -91,6 +91,40 @@
         group = "root";
         mode = "0400";
       };
+      "ntfy/db_password" = {
+        owner = "root";
+        group = "root";
+        mode = "0400";
+      };
+      "ntfy/admin_password" = {
+        owner = "root";
+        group = "root";
+        mode = "0400";
+      };
+      # The server provisions the admin user declaratively from its bcrypt hash;
+      # ntfy's auth-tokens then accept the provisioned admin.
+      "ntfy/admin_password_hashed" = {
+        owner = "root";
+        group = "root";
+        mode = "0400";
+      };
+      "ntfy/admin_token" = {
+        owner = "root";
+        group = "root";
+        mode = "0400";
+      };
+      # Keycloak's postStart reads it as the keycloak user, like the Paperless
+      # client secret.
+      "ntfy/oidc_client_secret" = {
+        owner = "keycloak";
+        group = "keycloak";
+        mode = "0400";
+      };
+      "ntfy/oauth2_cookie_secret" = {
+        owner = "root";
+        group = "root";
+        mode = "0400";
+      };
       "zettelrobbe/jwt_secret" = {
         owner = "root";
         group = "root";
@@ -143,6 +177,38 @@
         AWS_HOSTED_ZONE_ID="${config.sops.placeholder."aws/hosted_zone/catbertsen.de"}"
       '';
       owner = "acme";
+    };
+    # ntfy's server and CLI read PostgreSQL credentials and the admin password
+    # from this runtime file. The token is declarative so the web UI proxy can
+    # inject it without ever putting a secret in the Nix store.
+    templates."ntfyEnv" = {
+      content = ''
+        NTFY_DATABASE_URL=postgres://ntfy:${config.sops.placeholder."ntfy/db_password"}@127.0.0.1:5432/ntfy?sslmode=disable
+        NTFY_DB_PASSWORD=${config.sops.placeholder."ntfy/db_password"}
+        NTFY_AUTH_USERS=admin:${config.sops.placeholder."ntfy/admin_password_hashed"}:admin
+        NTFY_AUTH_TOKENS=admin:${config.sops.placeholder."ntfy/admin_token"}:Web-UI
+      '';
+      owner = "root";
+      group = "root";
+      mode = "0400";
+      restartUnits = [
+        "ntfy-sh.service"
+        "ntfy-db-password.service"
+        "oauth2-proxy.service"
+      ];
+    };
+    # Included inside nginx's ntfy web UI location. nginx parses it as root, so
+    # the 0400 file is fine; the token never lands in the Nix store.
+    # nginx's pre-start config test runs as the nginx user, so the file has to
+    # be readable by that account.
+    templates."ntfyUiAuth" = {
+      content = ''
+        proxy_set_header Authorization "Bearer ${config.sops.placeholder."ntfy/admin_token"}";
+      '';
+      owner = "nginx";
+      group = "nginx";
+      mode = "0400";
+      restartUnits = ["nginx.service"];
     };
     templates."xandikosBasicAuth" = {
       content = ''

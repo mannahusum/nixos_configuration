@@ -20,6 +20,7 @@
     ./keycloak.nix
     ./paperless.nix
     ./zettelrobbe.nix
+    ./ntfy.nix
     ./digitalpaper.nix
     ../shared-config-combined.nix
     ../../modules
@@ -90,6 +91,7 @@
     hydraKeycloak.enable = true;
     hydraPaperless.enable = true;
     hydraZettelrobbe.enable = true;
+    hydraNtfy.enable = true;
     hydraDigitalPaper.enable = true;
     canginx.enable = true;
     capixiecore.enable = true;
