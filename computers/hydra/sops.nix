@@ -125,6 +125,21 @@
         group = "root";
         mode = "0400";
       };
+      "ntfy/arm_password_hashed" = {
+        owner = "root";
+        group = "root";
+        mode = "0400";
+      };
+      "ntfy/arm_alexandria_token" = {
+        owner = "root";
+        group = "root";
+        mode = "0400";
+      };
+      "ntfy/arm_ulpia_token" = {
+        owner = "root";
+        group = "root";
+        mode = "0400";
+      };
       "zettelrobbe/jwt_secret" = {
         owner = "root";
         group = "root";
@@ -185,8 +200,11 @@
       content = ''
         NTFY_DATABASE_URL=postgres://ntfy:${config.sops.placeholder."ntfy/db_password"}@127.0.0.1:5432/ntfy?sslmode=disable
         NTFY_DB_PASSWORD=${config.sops.placeholder."ntfy/db_password"}
-        NTFY_AUTH_USERS=admin:${config.sops.placeholder."ntfy/admin_password_hashed"}:admin
-        NTFY_AUTH_TOKENS=admin:${config.sops.placeholder."ntfy/admin_token"}:Web-UI
+        # ARM publishes progress to the arm topic only. Each encoding host gets
+        # its own token, so a token can be withdrawn per host independently.
+        NTFY_AUTH_USERS=admin:${config.sops.placeholder."ntfy/admin_password_hashed"}:admin,arm:${config.sops.placeholder."ntfy/arm_password_hashed"}:user
+        NTFY_AUTH_TOKENS=admin:${config.sops.placeholder."ntfy/admin_token"}:Web-UI,arm:${config.sops.placeholder."ntfy/arm_alexandria_token"}:alexandria,arm:${config.sops.placeholder."ntfy/arm_ulpia_token"}:ulpia
+        NTFY_AUTH_ACCESS=arm:arm:write-only
       '';
       owner = "root";
       group = "root";

@@ -14,6 +14,12 @@
           group = "media";
           mode = "0644";
         };
+        # This host's dedicated ntfy access token for ARM progress messages.
+        "ntfy/arm_token" = {
+          owner = "arm";
+          group = "Medien";
+          mode = "0400";
+        };
         "secureboot/GUID" = {
           owner = "root";
           group = "root";

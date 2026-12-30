@@ -7,6 +7,103 @@
 }: let
   cfg = config.caarm;
   baseFolder = "/media/arm/media";
+  # ARM's apprise loader indexes every known key, so a partial file would
+  # crash the notification path. Empty values disable all other providers.
+  appriseDefaults = {
+    BOXCAR_KEY = "";
+    BOXCAR_SECRET = "";
+    DISCORD_WEBHOOK_ID = "";
+    DISCORD_TOKEN = "";
+    FAAST_TOKEN = "";
+    FLOCK_TOKEN = "";
+    GITTER_TOKEN = "";
+    GITTER_ROOM = "";
+    GOTIFY_HOST = "";
+    GOTIFY_TOKEN = "";
+    GROWL_HOST = "";
+    GROWL_PASS = "";
+    JOIN_API = "";
+    JOIN_DEVICE = "";
+    KODI_HOST = "";
+    KODI_PORT = "8080";
+    KODI_USER = "kodi";
+    KODI_PASS = "";
+    KUMULOS_API = "";
+    KUMULOS_SERVERKEY = "";
+    LAMETRIC_MODE = "";
+    LAMETRIC_API = "";
+    LAMETRIC_HOST = "";
+    LAMETRIC_APP_ID = "";
+    LAMETRIC_TOKEN = "";
+    MAILGUN_DOMAIN = "";
+    MAILGUN_USER = "";
+    MAILGUN_APIKEY = "";
+    MATRIX_HOST = "";
+    MATRIX_USER = "";
+    MATRIX_PASS = "";
+    MATRIX_TOKEN = "";
+    MSTEAMS_TOKENA = "";
+    MSTEAMS_TOKENB = "";
+    MSTEAMS_TOKENC = "";
+    NEXTCLOUD_HOST = "";
+    NEXTCLOUD_ADMINUSER = "";
+    NEXTCLOUD_ADMINPASS = "";
+    NEXTCLOUD_NOTIFY_USER = "";
+    NOTICA_TOKEN = "";
+    NOTIFICO_PROJECTID = "";
+    NOTIFICO_MESSAGEHOOK = "";
+    NTFY_TOPIC = "";
+    NTFY_URL = "";
+    NTFY_PORT = "";
+    NTFY_USER = "";
+    NTFY_PASS = "";
+    OFFICE365_TENANTID = "";
+    OFFICE365_ACCOUNTEMAIL = "";
+    OFFICE365_CLIENT_ID = "";
+    OFFICE365_CLIENT_SECRET = "";
+    POPCORN_API = "";
+    POPCORN_EMAIL = "";
+    POPCORN_PHONENO = "";
+    PROWL_API = "";
+    PROWL_PROVIDERKEY = "";
+    PUSHJET_HOST = "";
+    PUSHJET_SECRET = "";
+    PUSH_API = "";
+    PUSHED_APP_KEY = "";
+    PUSHED_APP_SECRET = "";
+    PUSHSAFER_KEY = "";
+    ROCKETCHAT_HOST = "";
+    ROCKETCHAT_USER = "";
+    ROCKETCHAT_PASS = "";
+    ROCKETCHAT_WEBHOOK = "";
+    RYVER_ORG = "";
+    RYVER_TOKEN = "";
+    SENDGRID_API = "";
+    SENDGRID_FROMMAIL = "";
+    SIMPLEPUSH_API = "";
+    SLACK_TOKENA = "";
+    SLACK_TOKENB = "";
+    SLACK_TOKENC = "";
+    SLACK_CHANNEL = "";
+    SPARKPOST_API = "";
+    SPARKPOST_HOST = "";
+    SPARKPOST_USER = "";
+    SPARKPOST_EMAIL = "";
+    SPONTIT_API = "";
+    SPONTIT_USER_ID = "";
+    TELEGRAM_BOT_TOKEN = "";
+    TELEGRAM_CHAT_ID = "";
+    TWIST_EMAIL = "";
+    TWIST_PASS = "";
+    WEBEX_TEAMS_TOKEN = "";
+    ZILUP_CHAT_TOKEN = "";
+    ZILUP_CHAT_BOTNAME = "";
+    ZILUP_CHAT_ORG = "";
+    XBMC_HOST = "";
+    XBMC_PORT = "";
+    XBMC_USER = "";
+    XBMC_PASS = "";
+  };
 in {
   imports = [
     automatic-ripping-machine.nixosModules.automatic-ripping-machine
@@ -26,6 +123,36 @@ in {
       description = ''
         Friendly name of the encoding computer
       '';
+    };
+    ntfy = {
+      enable = lib.mkOption {
+        type = lib.types.bool;
+        default = true;
+        description = ''
+          Whether ARM should send its progress notifications to ntfy.
+        '';
+      };
+      url = lib.mkOption {
+        type = lib.types.str;
+        default = "https://ntfy-api.catbertsen.de";
+        description = ''
+          ntfy server URL for ARM notifications.
+        '';
+      };
+      topic = lib.mkOption {
+        type = lib.types.str;
+        default = "arm";
+        description = ''
+          ntfy topic for ARM notifications.
+        '';
+      };
+      tokenSecret = lib.mkOption {
+        type = lib.types.str;
+        default = "ntfy/arm_token";
+        description = ''
+          sops secret containing this host's dedicated ntfy access token.
+        '';
+      };
     };
   };
 
@@ -60,9 +187,9 @@ in {
       group = "Medien";
       enable = true;
       enableTranscoding = true;
-      appriseSettings = {
-        NTFY_TOPIC = "ootu1ipiexodohphu6zoo7Aedeifooseayozoa3the4thar1zoh1vahKimohH8ee";
-      };
+      # The apprise file is rendered at runtime with this host's ntfy token, so
+      # no provider settings are generated in the Nix store.
+      appriseSettings = {};
       settings = let
         # Preserve every audio and subtitle track in the preferred languages,
         # copy audio without re-encoding, keep subtitles soft (never burned),
@@ -70,6 +197,7 @@ in {
         # first, so it wins when present.
         handbreaksettings = "--audio-lang-list deu,eng,spa,fra,und,any --all-audio --aencoder copy --audio-fallback ac3 --subtitle-lang-list deu,eng,spa,fra,und,any --all-subtitles --subtitle-burned=none --subtitle-default=1";
       in {
+        APPRISE = lib.mkIf cfg.ntfy.enable config.sops.templates."armApprise".path;
         ALLOW_DUPLICATES = true;
         ARM_CHECK_UDF = false;
         ARM_NAME = cfg.name;
@@ -114,6 +242,21 @@ in {
         # WEBSERVER_IP = "127.0.0.1";
         WEBSERVER_PORT = 28982;
       };
+    };
+
+    # ARM's apprise.yaml is a runtime file: the per-host token must not end up
+    # in the Nix store. Apprise detects a tk_ token in the user field.
+    sops.templates."armApprise" = lib.mkIf cfg.ntfy.enable {
+      content = builtins.toJSON (appriseDefaults // {
+        NTFY_TOPIC = cfg.ntfy.topic;
+        NTFY_URL = cfg.ntfy.url;
+        NTFY_PORT = "";
+        NTFY_USER = config.sops.placeholder."${cfg.ntfy.tokenSecret}";
+        NTFY_PASS = "";
+      });
+      owner = "arm";
+      group = "Medien";
+      mode = "0400";
     };
 
     systemd.services = {
