@@ -1,0 +1,80 @@
+From 0f6f0f0f0f0f0f0f0f0f0f0f0f0f0f Mon Sep 17 00:00:00 2001
+From: Christian Albertsen <christian@wudika.de>
+Date: Tue, 30 Dec 2026 00:00:00 +0100
+Subject: [PATCH] scantpaper: open restored session from the temporary copy
+
+open_session() copies the crashed session to a relative path because
+self.dir.name is only the directory's basename, and then opens the
+original session instead. DocThread connections are therefore split
+between the empty temporary database and the original one; worker
+threads look up page ids in the wrong database and rotate fails with
+"Page id <n> not found". Copy to the absolute temporary path, drop
+stale connections and the empty database's WAL before opening it.
+Connections may therefore be closed from any thread.
+
+--- a/scantpaper/docthread.py
++++ b/scantpaper/docthread.py
+@@ -115,7 +115,7 @@
+         tid = threading.get_native_id()
+         if tid not in self._con:
+             logger.debug("Connecting to database %s in thread %s", self._db, tid)
+-            self._con[tid] = sqlite3.connect(self._db)
++            self._con[tid] = sqlite3.connect(self._db, check_same_thread=False)
+             self._cur[tid] = self._con[tid].cursor()
+ 
+     def _execute(self, query, params=None):
+@@ -206,6 +206,7 @@
+ 
+     def open(self, db):
+         "open a saved database"
++        self.close_all()
+         self._db = db
+         self._connect()
+         self._execute("PRAGMA application_id")
+@@ -245,6 +246,14 @@
+         if tid in self._con:
+             self._con[tid].close()
+             del self._con[tid]
++            del self._cur[tid]
++
++    def close_all(self):
++        "close the database in all threads"
++        for tid in list(self._con):
++            self._con[tid].close()
++            del self._con[tid]
++            del self._cur[tid]
+ 
+     def save_as(self, db_name):
+         "save the current database to a new file"
+--- a/scantpaper/basedocument.py
++++ b/scantpaper/basedocument.py
+@@ -566,9 +566,15 @@
+             return
+ 
+         db = pathlib.Path(kwargs["db"])
+-        self.thread.close()
++        temp_db = pathlib.Path(str(self.dir) + ".sdb")
++        self.thread.close_all()
++        for suffix in ("-wal", "-shm"):
++            try:
++                pathlib.Path(str(temp_db) + suffix).unlink()
++            except FileNotFoundError:
++                pass
+         try:
+-            shutil.copy(db, self.dir.name + ".sdb")
++            shutil.copy(db, temp_db)
+         except OSError:
+             if kwargs["error_callback"]:
+                 kwargs["error_callback"](
+@@ -580,9 +586,9 @@
+         if self.row_changed_signal is not None:
+             self.get_model().handler_block(self.row_changed_signal)
+ 
+-        self.thread.open(db)
++        self.thread.open(temp_db)
+         self.data = self.thread.page_number_table()
+-        logger.info("Opened document %s", db)
++        logger.info("Opened document %s", temp_db)
+         logger.info("Found %i pages", len(self.data))
+ 
+         if self.row_changed_signal is not None:
