@@ -50,7 +50,12 @@ final: prev: {
     doInstallCheck = false;
     # An empty document leaves the undo action id as None, so the first page
     # import crashes on the snapshot increment.
-    patches = (old.patches or []) ++ [./scantpaper-action-id.patch];
+    # Pillow 13 reads 16-bit PGM scans as mode I; saving them as PNG raises
+    # "cannot write mode I as PNG", so the image view stays gray.
+    patches = (old.patches or []) ++ [
+      ./scantpaper-action-id.patch
+      ./scantpaper-pillow13-16bit.patch
+    ];
     # Upstream installs only the application icon, but the toolbar and the
     # scan dialog reference action icons such as scan, hand-tool, crop and
     # stock-rotate-90. Without them GTK falls back to a generic placeholder.
