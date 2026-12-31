@@ -51,5 +51,15 @@ final: prev: {
     # An empty document leaves the undo action id as None, so the first page
     # import crashes on the snapshot increment.
     patches = (old.patches or []) ++ [./scantpaper-action-id.patch];
+    # Upstream installs only the application icon, but the toolbar and the
+    # scan dialog reference action icons such as scan, hand-tool, crop and
+    # stock-rotate-90. Without them GTK falls back to a generic placeholder.
+    postInstall = (old.postInstall or "") + ''
+      cp -r icons/hicolor/. $out/share/icons/hicolor/
+      cp ${final.hicolor-icon-theme}/share/icons/hicolor/index.theme \
+        $out/share/icons/hicolor/index.theme
+      chmod -R u+w $out/share/icons/hicolor
+      ${final.gtk3}/bin/gtk-update-icon-cache -t -f $out/share/icons/hicolor
+    '';
   });
 }
